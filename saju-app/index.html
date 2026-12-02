@@ -9,7 +9,7 @@
 <meta property="og:title" content="전영하 선생의 웰니스 사주관상">
 <meta property="og:description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
 <meta name="theme-color" content="#f6f0e4">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -47,6 +47,22 @@
     <p class="eyebrow" id="dy-date"></p>
     <h2 id="h-daily">오늘의 운세</h2>
     <div id="dy-body"></div>
+    <div class="remind" id="dy-remind">
+      <h3>🔔 매일 알림 받기</h3>
+      <p class="muted">정한 시간에 폰 알림이 울리고, 눌러서 바로 오늘의 운세를 볼 수 있어요. 알림에는 생년월일이 담기지 않습니다.</p>
+      <label for="rm-time">알림 시간</label>
+      <select id="rm-time"></select>
+      <div class="btns">
+        <button class="btn primary" id="rm-ics" type="button">캘린더에 추가 (.ics)</button>
+        <a class="btn" id="rm-google" href="#" target="_blank" rel="noopener">구글 캘린더로 추가</a>
+      </div>
+      <p class="status" id="rm-status" role="status" aria-live="polite"></p>
+      <details class="manual">
+        <summary>홈 화면에 바로가기 만들기</summary>
+        <p class="muted"><b>아이폰</b> Safari에서 공유 버튼 → 「홈 화면에 추가」<br><b>안드로이드</b> Chrome 메뉴(⋮) → 「홈 화면에 추가」</p>
+      </details>
+      <p class="muted">💬 카카오톡으로 받기 <span class="soon">준비 중</span></p>
+    </div>
     <label class="check"><input type="checkbox" id="dy-save"><span>이 기기에 내 생년월일을 저장해서 다음에 바로 보기 <small>(서버로 전송되지 않으며 언제든 삭제할 수 있어요)</small></span></label>
     <div class="btns">
       <button class="btn ghost" id="dy-forget" type="button" hidden>저장된 정보 삭제</button>
@@ -313,7 +329,8 @@
 <script src="js/share.js"></script>
 <script src="js/card.js"></script>
 <script src="js/daily.js"></script>
+<script src="js/reminder.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

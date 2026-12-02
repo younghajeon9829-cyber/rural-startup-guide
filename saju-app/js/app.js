@@ -1,8 +1,9 @@
 (function () {
   'use strict';
+  const BOOT_HASH = location.hash; // 부팅 중 해시가 지워지기 전에 보관
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card, Dy = window.Daily;
+  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card, Dy = window.Daily, Rm = window.Reminder;
 
   const state = { saju: null, face: null, well: null, mode: 'normal', invite: null, rel: null, input: null, reportShown: false };
   const sections = { saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat'), daily: $('#step-daily') };
@@ -664,6 +665,33 @@
   $('#to-daily').addEventListener('click', () => { if (!state.saju) return; setMode('daily'); showDaily(); });
   function refreshDailyEntry() { $('#daily-saved').hidden = !loadProfile(); }
   refreshDailyEntry();
+
+  /* --- 매일 알림(캘린더) --- */
+  (function setupReminder() {
+    const sel = $('#rm-time');
+    for (let h = 6; h <= 22; h++) for (const m of [0, 30]) {
+      const v = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      sel.insertAdjacentHTML('beforeend', `<option value="${v}"${v === '07:30' ? ' selected' : ''}>${h < 12 ? '오전' : '오후'} ${h > 12 ? h - 12 : h}시${m ? ' 30분' : ''}</option>`);
+    }
+    const info = () => ({ time: sel.value, url: location.origin + location.pathname + '#daily', start: Rm.startDate(new Date(), sel.value) });
+    const refresh = () => { $('#rm-google').href = Rm.googleUrl(info()); };
+    sel.addEventListener('change', refresh); refresh();
+    $('#rm-ics').addEventListener('click', () => {
+      const blob = new Blob([Rm.buildIcs(info())], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'daily-fortune.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      const st = $('#rm-status');
+      st.textContent = '파일을 받았어요. 열어서 캘린더에 추가하면 매일 같은 시간에 알림이 울립니다.';
+      st.className = 'status good';
+    });
+  })();
+
+  // 알림(#daily 링크)으로 들어오면 곧바로 오늘의 운세 흐름으로
+  if (BOOT_HASH === '#daily') {
+    if (loadProfile()) $('#daily-saved').click(); else $('#daily-new').click();
+  }
 
   // 페이지를 떠나면 카메라 정리
   window.addEventListener('pagehide', () => F.stopCamera(video));
