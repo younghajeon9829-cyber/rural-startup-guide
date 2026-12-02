@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사주관상 웰니스</title>
+<meta name="description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
+<meta name="theme-color" content="#f6f0e4">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#" aria-label="사주관상 웰니스 처음으로"><span class="seal" aria-hidden="true">命</span><span>사주관상 웰니스</span></a>
+    <ol class="steps" aria-label="진행 단계">
+      <li data-step="saju" class="on">사주</li>
+      <li data-step="face">관상</li>
+      <li data-step="well">마음 점검</li>
+      <li data-step="result">리포트</li>
+    </ol>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 소개 -->
+  <section class="hero" id="hero">
+    <p class="eyebrow">사주 · 관상 · 생활 리듬</p>
+    <h1>타고난 흐름과<br>지금의 인상을 함께 봅니다</h1>
+    <p class="lead">생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 이야기를 풀고, 오늘의 컨디션을 스스로 점검합니다. 재미와 자기 이해를 위한 콘텐츠이며 의학적 진단이 아닙니다.</p>
+  </section>
+
+  <!-- 1. 사주 입력 -->
+  <section class="card" id="step-saju" aria-labelledby="h-saju">
+    <h2 id="h-saju"><span class="num">1</span>사주 입력</h2>
+    <form id="saju-form" novalidate>
+      <fieldset>
+        <legend>달력</legend>
+        <div class="seg">
+          <label><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
+        </div>
+        <label class="check" id="leap-wrap" hidden><input type="checkbox" id="leap"><span>윤달입니다</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>생년월일</legend>
+        <div class="row3">
+          <label>연도<input id="by" type="number" inputmode="numeric" min="1900" max="2100" placeholder="1975" required></label>
+          <label>월<input id="bm" type="number" inputmode="numeric" min="1" max="12" placeholder="8" required></label>
+          <label>일<input id="bd" type="number" inputmode="numeric" min="1" max="31" placeholder="20" required></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>태어난 시각</legend>
+        <div class="row2">
+          <label>시<input id="bh" type="number" inputmode="numeric" min="0" max="23" placeholder="7"></label>
+          <label>분<input id="bmin" type="number" inputmode="numeric" min="0" max="59" placeholder="30"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="no-time"><span>태어난 시각을 몰라요 <small>(시주 없이 6글자로 봅니다)</small></span></label>
+        <label class="check"><input type="checkbox" id="correct30"><span>출생 시각에서 30분 빼기 <small>(동경 135° 표준시를 한국 경도에 맞추는 보정. 보정 여부는 학파마다 다릅니다)</small></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>성별 <small>(대운 방향 계산에 쓰입니다)</small></legend>
+        <div class="seg">
+          <label><input type="radio" name="gender" value="M" checked><span>남</span></label>
+          <label><input type="radio" name="gender" value="F"><span>여</span></label>
+        </div>
+      </fieldset>
+
+      <p class="err" id="saju-err" role="alert" hidden></p>
+      <button class="btn primary" type="submit">사주 계산하고 다음으로</button>
+    </form>
+  </section>
+
+  <!-- 2. 관상 -->
+  <section class="card" id="step-face" aria-labelledby="h-face" hidden>
+    <h2 id="h-face"><span class="num">2</span>관상 <small>(선택)</small></h2>
+    <p class="muted">얼굴의 윤곽·눈·코·입 비율을 읽어 전통 관상의 관점으로 풀이합니다. 건강이나 감정 상태를 판단하지 않습니다.</p>
+
+    <div class="notice" id="face-consent-box">
+      <h3>촬영 전 확인해 주세요</h3>
+      <ul>
+        <li>얼굴 사진은 <b>이 기기 안에서만</b> 분석되며 서버로 전송하거나 저장하지 않습니다.</li>
+        <li>분석에 쓰는 얼굴 인식 모델 파일은 외부 서버(jsDelivr·Google)에서 내려받습니다. 사진은 올라가지 않습니다.</li>
+        <li>얼굴 특징은 사람을 식별하거나 인증하는 데 쓰지 않으며, 분석에 쓴 수치도 저장하지 않습니다.</li>
+        <li>페이지를 닫거나 새로고침하면 결과는 사라집니다.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="face-consent"><span>(필수) 얼굴 사진을 위 내용대로 이 기기에서 분석하는 데 동의합니다.</span></label>
+      <label class="check"><input type="checkbox" id="face-delete" checked><span>분석이 끝나면 사진을 즉시 지웁니다 <small>(권장)</small></span></label>
+    </div>
+
+    <div class="camera" id="camera" hidden>
+      <video id="video" playsinline muted></video>
+      <div class="guide" aria-hidden="true"></div>
+    </div>
+    <canvas id="work" hidden></canvas>
+    <p class="tips" id="face-tips" hidden>정면을 바라보고, 얼굴에 그늘이 지지 않는 밝은 곳에서, 앞머리와 안경은 가능하면 치우고 무표정에 가깝게 찍어 주세요.</p>
+
+    <div class="btns">
+      <button class="btn" id="cam-start" type="button" disabled>카메라 켜기</button>
+      <button class="btn primary" id="cam-shot" type="button" hidden>촬영하고 분석</button>
+      <label class="btn file" id="file-btn" aria-disabled="true">사진 선택<input id="file" type="file" accept="image/*" capture="user" disabled></label>
+    </div>
+    <p class="status" id="face-status" role="status" aria-live="polite"></p>
+
+    <details id="manual" class="manual">
+      <summary>사진 없이 직접 고르기</summary>
+      <p class="muted">거울을 보며 가장 가까운 항목을 골라 주세요.</p>
+      <div class="grid2" id="manual-grid"></div>
+      <button class="btn" id="manual-apply" type="button">이 선택으로 풀이하기</button>
+    </details>
+
+    <div class="face-done" id="face-done" hidden></div>
+
+    <div class="btns end">
+      <button class="btn ghost" id="face-skip" type="button">건너뛰기</button>
+      <button class="btn primary" id="face-next" type="button" hidden>다음으로</button>
+    </div>
+  </section>
+
+  <!-- 3. 마음 점검 -->
+  <section class="card" id="step-well" aria-labelledby="h-well" hidden>
+    <h2 id="h-well"><span class="num">3</span>오늘의 마음·생활 점검 <small>(선택)</small></h2>
+    <p class="muted">카메라가 아니라 <b>직접 답하는 자가 점검</b>입니다. 답변은 저장되지 않습니다.</p>
+    <form id="well-form">
+      <div class="q"><label for="q-sleep">지난밤 수면 시간</label>
+        <select id="q-sleep"><option value="4">5시간 미만</option><option value="5.5">5~6시간</option><option value="6.5" selected>6~7시간</option><option value="7.5">7~9시간</option><option value="10">9시간 초과</option></select></div>
+      <div class="q"><label for="q-fatigue">오늘 피로감</label>
+        <input id="q-fatigue" type="range" min="1" max="5" value="3"><div class="range-l"><span>가뿐함</span><span>매우 피곤</span></div></div>
+      <div class="q"><label for="q-tension">오늘 긴장·압박감</label>
+        <input id="q-tension" type="range" min="1" max="5" value="3"><div class="range-l"><span>편안함</span><span>매우 긴장</span></div></div>
+      <div class="q"><label for="q-water">오늘 마신 물 (컵)</label>
+        <select id="q-water"><option value="1">0~1컵</option><option value="3" selected>2~3컵</option><option value="5">4~5컵</option><option value="7">6컵 이상</option></select></div>
+      <div class="q"><label for="q-caff">오늘 카페인 음료 (잔)</label>
+        <select id="q-caff"><option value="0">0잔</option><option value="1" selected>1~2잔</option><option value="3">3잔</option><option value="4">4잔 이상</option></select></div>
+      <div class="q"><label for="q-move">일주일에 30분 이상 걷거나 운동한 날</label>
+        <select id="q-move"><option value="0">거의 없음</option><option value="1">1일</option><option value="3" selected>2~3일</option><option value="5">4일 이상</option></select></div>
+      <div class="btns end">
+        <button class="btn ghost" id="well-skip" type="button">건너뛰기</button>
+        <button class="btn primary" type="submit">리포트 보기</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 4. 리포트 -->
+  <section id="result" hidden aria-labelledby="h-result">
+    <h2 id="h-result" class="res-title">나의 리포트</h2>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" aria-selected="true" data-tab="saju">사주</button>
+      <button role="tab" aria-selected="false" data-tab="face">관상</button>
+      <button role="tab" aria-selected="false" data-tab="combo">통합</button>
+      <button role="tab" aria-selected="false" data-tab="well">생활 점검</button>
+    </div>
+    <div class="card" id="tab-saju" role="tabpanel"></div>
+    <div class="card" id="tab-face" role="tabpanel" hidden></div>
+    <div class="card" id="tab-combo" role="tabpanel" hidden></div>
+    <div class="card" id="tab-well" role="tabpanel" hidden></div>
+
+    <div class="card premium">
+      <h3>더 깊이 보고 싶다면 <span class="soon">준비 중</span></h3>
+      <div class="pgrid">
+        <div><b>올해의 월별 운세</b><span>열두 달 흐름과 조심할 시기</span></div>
+        <div><b>사업운·재물운</b><span>적성, 창업 시기, 돈의 흐름</span></div>
+        <div><b>부부·궁합</b><span>두 사람의 오행 궁합과 소통법</span></div>
+        <div><b>맞춤 행동 조언</b><span>이번 달 실천 과제 3가지</span></div>
+      </div>
+    </div>
+
+    <div class="btns end">
+      <button class="btn" id="print" type="button">인쇄·PDF 저장</button>
+      <button class="btn ghost" id="restart" type="button">처음부터 다시</button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>이용 안내</b> 이 서비스는 문화·오락과 자기 이해를 위한 콘텐츠입니다. 사주·관상 풀이는 과학적으로 검증된 예측이 아니며, 중요한 결정의 근거로 삼지 마세요.</p>
+    <p><b>웰빙 안내</b> 생활 리듬 점검은 사용자가 직접 입력한 답변으로 만든 일반적인 생활 습관 정보이며, 의학적 진단이 아닙니다. 이상 증상이 있거나 불편함이 이어지면 의료기관에 상담하세요. 마음이 많이 힘들다면 정신건강위기상담 1577-0199에 연락할 수 있습니다.</p>
+    <p><b>개인정보</b> 입력한 생년월일과 얼굴 사진은 서버로 전송·저장되지 않고 이 브라우저 안에서만 처리됩니다. 쿠키·브라우저 저장소도 사용하지 않습니다.</p>
+  </div>
+</footer>
+
+<script src="js/saju.js"></script>
+<script src="js/interpret.js"></script>
+<script src="js/face.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const S = window.Saju, I = window.Interpret, F = window.Face;
+
+  const state = { saju: null, face: null, well: null };
+  const sections = { saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result') };
+  const order = ['saju', 'face', 'well', 'result'];
+
+  function go(step) {
+    $('#hero').hidden = step !== 'saju';
+    order.forEach((k) => (sections[k].hidden = k !== step));
+    const at = order.indexOf(step);
+    $$('.steps li').forEach((li, i) => {
+      li.classList.toggle('on', i === at);
+      li.classList.toggle('done', i < at);
+    });
+    if (step !== 'face') F.stopCamera($('#video'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ===== 1. 사주 ===== */
+  $$('input[name=calendar]').forEach((r) =>
+    r.addEventListener('change', () => ($('#leap-wrap').hidden = $('input[name=calendar]:checked').value !== 'lunar'))
+  );
+  $('#no-time').addEventListener('change', (e) => {
+    $('#bh').disabled = $('#bmin').disabled = e.target.checked;
+    $('#correct30').disabled = e.target.checked;
+  });
+
+  $('#saju-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const err = $('#saju-err');
+    err.hidden = true;
+    const num = (id) => ($(id).value === '' ? NaN : Number($(id).value));
+    const y = num('#by'), m = num('#bm'), d = num('#bd');
+    const noTime = $('#no-time').checked;
+    const h = noTime ? null : num('#bh');
+    const mi = noTime ? null : $('#bmin').value === '' ? 0 : num('#bmin');
+    const fail = (msg) => { err.textContent = msg; err.hidden = false; };
+
+    if (![y, m, d].every(Number.isInteger)) return fail('생년월일을 모두 입력해 주세요.');
+    if (y < 1900 || y > 2100) return fail('연도는 1900~2100 사이로 입력해 주세요.');
+    if (m < 1 || m > 12 || d < 1 || d > 31) return fail('월·일 범위를 확인해 주세요.');
+    const calendar = $('input[name=calendar]:checked').value;
+    if (calendar === 'solar') {
+      const t = new Date(Date.UTC(y, m - 1, d));
+      if (t.getUTCMonth() !== m - 1) return fail('존재하지 않는 양력 날짜입니다.');
+    }
+    if (!noTime) {
+      if (!Number.isInteger(h) || h < 0 || h > 23) return fail('태어난 시(0~23)를 입력하거나 “시각을 몰라요”를 체크해 주세요.');
+      if (!Number.isInteger(mi) || mi < 0 || mi > 59) return fail('분은 0~59 사이로 입력해 주세요.');
+    }
+    try {
+      state.saju = S.calculate({
+        y, m, d, calendar, leap: $('#leap').checked,
+        hour: h, minute: mi, gender: $('input[name=gender]:checked').value,
+        correct30: $('#correct30').checked && !noTime,
+      });
+    } catch (ex) {
+      return fail(ex.message);
+    }
+    go('face');
+  });
+
+  /* ===== 2. 관상 ===== */
+  const video = $('#video'), work = $('#work');
+  const status = (msg, cls) => { const el = $('#face-status'); el.textContent = msg; el.className = 'status ' + (cls || ''); };
+
+  $('#face-consent').addEventListener('change', (e) => {
+    const on = e.target.checked;
+    $('#cam-start').disabled = !on;
+    $('#file').disabled = !on;
+    $('#file-btn').setAttribute('aria-disabled', String(!on));
+  });
+
+  $('#cam-start').addEventListener('click', async () => {
+    try {
+      status('카메라를 여는 중…');
+      await F.startCamera(video);
+      $('#camera').hidden = false;
+      $('#face-tips').hidden = false;
+      $('#cam-shot').hidden = false;
+      $('#cam-start').hidden = true;
+      status('얼굴을 동그란 안내선 안에 맞추고 촬영하세요.');
+    } catch (ex) {
+      const denied = ex && (ex.name === 'NotAllowedError' || ex.name === 'SecurityError');
+      status(denied ? '카메라 권한이 거부되었어요. 브라우저 설정에서 허용하거나 “사진 선택”을 이용해 주세요.' : ex.message || '카메라를 열 수 없어요.', 'bad');
+    }
+  });
+
+  $('#cam-shot').addEventListener('click', () => {
+    F.drawToCanvas(video, work);
+    F.stopCamera(video);
+    $('#camera').hidden = true;
+    $('#cam-shot').hidden = true;
+    $('#cam-start').hidden = false;
+    runAnalysis();
+  });
+
+  $('#file').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      F.drawToCanvas(bmp, work);
+      if (bmp.close) bmp.close();
+    } catch (ex) {
+      status('사진을 읽지 못했어요. 다른 사진을 선택해 주세요.', 'bad');
+      return;
+    } finally {
+      e.target.value = ''; // 선택한 파일 참조를 비움
+    }
+    runAnalysis();
+  });
+
+  async function runAnalysis() {
+    status('얼굴 특징을 분석하는 중… (처음에는 모델을 내려받느라 10초 정도 걸릴 수 있어요)');
+    try {
+      const res = await F.analyze(work);
+      if (res.warnings.length) {
+        status(res.warnings.join(' '), 'bad');
+        discardPhoto();
+        return;
+      }
+      state.face = { buckets: res.buckets, source: 'photo' };
+      status('분석이 끝났어요.', 'good');
+      showFaceDone(true);
+    } catch (ex) {
+      console.warn(ex);
+      const isNoFace = /찾지 못/.test(ex.message || '');
+      status(isNoFace ? ex.message : '얼굴 인식 모델을 불러오지 못했어요. 아래 “사진 없이 직접 고르기”로 이어갈 수 있어요.', 'bad');
+      if (!isNoFace) $('#manual').open = true;
+    } finally {
+      discardPhoto();
+    }
+  }
+
+  function discardPhoto() {
+    // 분석이 끝난 사진은 기본적으로 즉시 지운다. 캔버스 외에는 사진을 보관하는 곳이 없다.
+    if ($('#face-delete').checked) F.clearCanvas(work);
+  }
+
+  function showFaceDone(fromPhoto) {
+    const box = $('#face-done');
+    box.hidden = false;
+    box.textContent = fromPhoto
+      ? '얼굴 특징 분석을 마쳤어요.' + ($('#face-delete').checked ? ' 촬영한 사진은 삭제되었습니다.' : '')
+      : '직접 고른 항목으로 풀이합니다.';
+    $('#face-next').hidden = false;
+    $('#face-skip').hidden = true;
+  }
+
+  // 직접 선택 UI
+  (function buildManual() {
+    const grid = $('#manual-grid');
+    const keys = Object.keys(I.FACE);
+    grid.innerHTML = keys.map((k) => {
+      const opts = Object.entries(I.FACE[k]).filter(([kk]) => kk !== 'label').map(([kk, v]) => `<option value="${kk}">${v[0]}</option>`).join('');
+      return `<label>${I.FACE[k].label}<select data-k="${k}">${opts}</select></label>`;
+    }).join('');
+  })();
+  $('#manual-apply').addEventListener('click', () => {
+    const buckets = {};
+    $$('#manual-grid select').forEach((s) => (buckets[s.dataset.k] = s.value));
+    state.face = { buckets, source: 'manual' };
+    status('');
+    showFaceDone(false);
+  });
+
+  $('#face-skip').addEventListener('click', () => { state.face = null; go('well'); });
+  $('#face-next').addEventListener('click', () => go('well'));
+
+  /* ===== 3. 웰빙 ===== */
+  $('#well-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.well = {
+      sleep: Number($('#q-sleep').value), fatigue: Number($('#q-fatigue').value), tension: Number($('#q-tension').value),
+      water: Number($('#q-water').value), caffeine: Number($('#q-caff').value), move: Number($('#q-move').value),
+    };
+    render();
+  });
+  $('#well-skip').addEventListener('click', () => { state.well = null; render(); });
+
+  /* ===== 4. 리포트 ===== */
+  const pct = (n, t) => Math.round((n / t) * 100);
+  const GOD_LABEL = { year: '연주', month: '월주', day: '일주', hour: '시주' };
+
+  function pillarsHtml(r) {
+    return `<div class="pillars" role="group" aria-label="사주 네 기둥">` + ['hour', 'day', 'month', 'year'].map((k) => {
+      const p = r.pillars[k];
+      if (!p) return `<div class="pillar empty">시주<br>미상</div>`;
+      const se = S.stemElement(p.stem), be = S.BRANCH_ELEMENT[p.branch];
+      const god = k === 'day' ? '일간(나)' : r.godList[k + 'Stem'];
+      return `<div class="pillar ${k === 'day' ? 'me' : ''}">
+        <div class="cap">${GOD_LABEL[k]}</div><div class="god">${god}</div>
+        <div class="ch e${se}">${S.STEMS_H[p.stem]}</div><div class="ch e${be}">${S.BRANCHES_H[p.branch]}</div>
+        <div class="rd">${p.name}</div></div>`;
+    }).join('') + `</div>`;
+  }
+
+  function renderSaju(r, sj) {
+    const total = r.elementCounts.reduce((a, b) => a + b, 0);
+    const bars = r.elementCounts.map((c, i) => `<div class="bar"><span class="e${i}">${S.ELEMENTS[i]}(${S.ELEMENTS_H[i]})</span><div class="track"><div class="fill" style="width:${pct(c, total)}%;background:${I.ELEMENT_INFO[i].color}"></div></div><span class="n">${c}</span></div>`).join('');
+    const inp = r.input;
+    const dateTxt = `${inp.y}년 ${inp.m}월 ${inp.d}일` + (inp.hasTime ? ` ${String(inp.hour).padStart(2, '0')}:${String(inp.minute).padStart(2, '0')}` : ' (시각 미상)');
+    const conv = inp.converted ? `<p class="muted">입력한 음력을 양력 <b>${dateTxt}</b>로 변환해 계산했습니다.</p>` : '';
+    const luckList = r.luck.list.slice(0, 8).map((l) => {
+      const now = r.luck.current === l;
+      return `<div class="${now ? 'now' : ''}"><b class="e${S.stemElement(l.pillar.stem)}">${l.pillar.name}</b>${Math.floor(l.age)}세~${now ? '<br>현재' : ''}</div>`;
+    }).join('');
+    $('#tab-saju').className = 'card res';
+    $('#tab-saju').innerHTML = `
+      <h3>${r.animal}띠 · ${r.pillars.year.name}년생 ${inp.gender === 'M' ? '남' : '여'}</h3>
+      <p class="muted">${dateTxt}</p>${conv}
+      ${r.termWarning ? '<p class="alert">태어난 날이 절기가 바뀌는 날입니다. 시각을 모르면 월주가 달라질 수 있어요. 시각을 확인해 다시 계산해 보세요.</p>' : ''}
+      ${pillarsHtml(r)}
+      <h3>${sj.dayMaster.title}</h3><p>${sj.dayMaster.text}</p>
+      <h3>오행 균형</h3>${bars}${sj.balance.map((t) => `<p>${t}</p>`).join('')}
+      <h3>삶의 구도</h3>${sj.structure.map((s) => `<p><b>${s.name}(${s.label})</b> — ${s.text}</p>`).join('')}
+      <h3>올해 ${sj.year.year}년 · ${sj.year.name} (${sj.year.god})</h3><p>${sj.year.text}</p>
+      <h3>대운 흐름</h3>
+      <p class="muted">${r.luck.forward ? '순행' : '역행'} · 첫 대운은 만 ${r.luck.startAge.toFixed(1)}세 무렵부터 10년 단위로 바뀝니다.${sj.luck ? ` 지금은 <b>${sj.luck.name}</b> 대운(${sj.luck.from}세~)으로, ${sj.luck.text}` : ''}</p>
+      <div class="luck">${luckList}</div>
+      <p class="disc">절기 시각은 천문 계산식으로 구해 공표 값과 10분 안팎의 차이가 있을 수 있고, 과거 한국 표준시 변경(1954~61년 등)과 일광절약시간은 반영하지 않았습니다. 절기 직전·직후 출생이라면 만세력 앱으로 한 번 더 확인하세요.</p>`;
+  }
+
+  function renderFace(f) {
+    const el = $('#tab-face');
+    el.className = 'card res';
+    if (!f) {
+      el.innerHTML = '<h3>관상</h3><p class="muted">관상 단계를 건너뛰었어요. 처음부터 다시 하면 얼굴 인상 풀이를 추가할 수 있어요.</p>';
+      return null;
+    }
+    const fr = I.faceReport(f);
+    el.innerHTML = `
+      <h3>관상으로 읽는 인상</h3>
+      <p class="muted">${f.source === 'photo' ? '촬영한 얼굴의 비율을 바탕으로' : '직접 고른 항목을 바탕으로'} 전통 관상의 관점에서 풀어 본 문화 콘텐츠입니다.</p>
+      <div class="chips">${fr.keywords.map((k) => `<span class="chip">${k}</span>`).join('')}</div>
+      ${fr.items.map((it) => `<div class="face-item"><div class="part">${it.part}</div><b>${it.name}</b><p>${it.text}</p></div>`).join('')}
+      <p class="disc">관상은 외모의 우열이나 운명을 판단하지 않습니다. 같은 얼굴도 시대와 문화에 따라 다르게 읽히며, 이 풀이는 재미와 자기 이해를 위한 참고용입니다.</p>`;
+    return fr;
+  }
+
+  function renderCombo(r, sj, fr) {
+    const el = $('#tab-combo');
+    el.className = 'card res';
+    const paras = I.combinedReport(r, sj, fr);
+    el.innerHTML = `<h3>사주 + 관상 통합 리포트</h3>${paras.map((p) => `<p>${p}</p>`).join('')}
+      <h3>올해의 한 줄 조언</h3><p>${sj.year.text}</p>
+      <p class="disc">타고난 흐름(사주)과 현재의 인상(관상)을 함께 읽은 종합 이야기입니다. 자기 이해와 대화의 소재로 가볍게 활용해 주세요.</p>`;
+  }
+
+  function renderWell(w) {
+    const el = $('#tab-well');
+    el.className = 'card res';
+    if (!w) {
+      el.innerHTML = '<h3>생활 리듬 점검</h3><p class="muted">마음 점검 단계를 건너뛰었어요.</p>';
+      return;
+    }
+    const wr = I.wellnessReport(w);
+    el.innerHTML = `
+      <h3>오늘의 생활 리듬 점검</h3>
+      <p class="muted">직접 답해 주신 내용을 바탕으로 한 일반적인 생활 습관 정보입니다. 점수가 높을수록 오늘의 리듬이 안정적이라는 뜻입니다.</p>
+      ${wr.bars.map((b) => `<div class="bar"><span>${b.name}</span><div class="track"><div class="fill" style="width:${b.score}%"></div></div><span class="n">${b.score}</span></div>`).join('')}
+      <h3>오늘 해볼 만한 것</h3><ul>${wr.tips.map((t) => `<li>${t}</li>`).join('')}</ul>
+      ${wr.concern ? '<p class="alert">피로와 긴장이 높고 수면이 부족한 상태가 이어진다면 혼자 견디지 마시고 가까운 의료기관이나 전문가와 상담해 보세요. 마음이 많이 힘들다면 정신건강위기상담 1577-0199로 연락할 수 있습니다.</p>' : ''}
+      <p class="disc">AI가 아니라 입력하신 응답을 바탕으로 한 생활 리듬 점검이며, 의학적 진단이 아닙니다. 이상 증상이 있으면 의료기관에 상담하세요.</p>`;
+  }
+
+  function render() {
+    const r = state.saju;
+    const sj = I.sajuReport(r);
+    renderSaju(r, sj);
+    const fr = renderFace(state.face);
+    renderCombo(r, sj, fr);
+    renderWell(state.well);
+    selectTab('saju');
+    go('result');
+  }
+
+  function selectTab(name) {
+    $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+    ['saju', 'face', 'combo', 'well'].forEach((k) => ($('#tab-' + k).hidden = k !== name));
+  }
+  $('#tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) selectTab(b.dataset.tab);
+  });
+
+  $('#print').addEventListener('click', () => window.print());
+  $('#restart').addEventListener('click', () => {
+    state.saju = state.face = state.well = null;
+    F.clearCanvas(work);
+    $('#face-done').hidden = true;
+    $('#face-next').hidden = true;
+    $('#face-skip').hidden = false;
+    status('');
+    go('saju');
+  });
+
+  // 페이지를 떠나면 카메라 정리
+  window.addEventListener('pagehide', () => F.stopCamera(video));
+})();
