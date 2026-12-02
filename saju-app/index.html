@@ -9,7 +9,7 @@
 <meta property="og:title" content="전영하 선생의 웰니스 사주관상">
 <meta property="og:description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
 <meta name="theme-color" content="#f6f0e4">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -72,6 +72,7 @@
     <div class="card res" id="compat-result" hidden></div>
     <div class="btns end" id="compat-actions" hidden>
       <button class="btn primary" id="compat-reply" type="button" hidden>결과를 보낸 분께 답장하기</button>
+      <button class="btn" id="compat-card" type="button">🖼 이미지 카드</button>
       <button class="btn" id="compat-invite" type="button">다른 사람에게도 궁합 보내기</button>
       <button class="btn" id="compat-mine" type="button">내 전체 리포트 보기</button>
       <button class="btn ghost" id="compat-home" type="button">처음으로</button>
@@ -81,6 +82,18 @@
       <p class="muted">갈등 상황별 소통법, 함께 일할 때·가까이 지낼 때 조언, 올해 두 사람의 흐름은 준비 중입니다.</p>
     </div>
   </section>
+
+  <!-- 이미지 카드 미리보기 -->
+  <dialog id="card-dialog" aria-labelledby="cd-title">
+    <h3 id="cd-title">결과 이미지 카드</h3>
+    <p class="muted">카드에는 별명·점수·성향 요약만 들어가고, 사주 글자와 생년월일은 들어가지 않습니다.</p>
+    <canvas id="card-preview" class="card-preview" aria-label="결과 이미지 미리보기"></canvas>
+    <p class="status" id="cd-status" role="status" aria-live="polite"></p>
+    <div class="btns end">
+      <button class="btn ghost" id="cd-close" type="button">닫기</button>
+      <button class="btn primary" id="cd-save" type="button">이미지 저장·공유</button>
+    </div>
+  </dialog>
 
   <!-- 궁합 링크 보내기 (동의 확인) -->
   <dialog id="share-dialog" aria-labelledby="sd-title">
@@ -257,6 +270,7 @@
 
     <div class="btns end">
       <button class="btn primary" id="share-open" type="button">💌 궁합 링크 보내기</button>
+      <button class="btn" id="saju-card" type="button">🖼 이미지 카드</button>
       <button class="btn" id="print" type="button">인쇄·PDF 저장</button>
       <button class="btn ghost" id="restart" type="button">처음부터 다시</button>
     </div>
@@ -276,7 +290,8 @@
 <script src="js/interpret.js?v=3"></script>
 <script src="js/compat.js"></script>
 <script src="js/share.js"></script>
+<script src="js/card.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ node tests/saju.test.js                        # 만세력 계산 검증
 - `js/interpret.js` 해석 문구와 리포트 생성(현재 규칙 기반, 외부 AI 호출 없음)
 - `js/face.js` 카메라/사진 → MediaPipe 얼굴 랜드마크 → 비율 구간
 - `js/compat.js` 궁합 계산(합·충·오행 보완, 대칭), `js/share.js` 공유 링크 인코딩·검증
+- `js/card.js` 결과 이미지 카드(PNG) 생성·저장·공유
 - `js/app.js` 화면 흐름
 
 ## 설계 원칙

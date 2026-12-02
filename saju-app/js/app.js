@@ -2,7 +2,7 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share;
+  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card;
 
   const state = { saju: null, face: null, well: null, mode: 'normal', invite: null, rel: null };
   const sections = { saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat') };
@@ -456,6 +456,7 @@
     const { me, other } = chosenPair();
     const res = C.compat({ pillars: me.pillars }, { pillars: other.pillars });
     const n = C.narrate(res, state.rel);
+    state.lastCompat = { me, other, res, n };
     const el = $('#compat-result');
     el.innerHTML = `
       <div class="duo"><div><small>나</small><b>${esc(dmImg(me.pillars))}</b></div><span class="x">×</span><div><small>${esc(other.nick)}</small><b>${esc(dmImg(other.pillars))}</b></div></div>
@@ -559,6 +560,42 @@
     go('invite');
   })();
   window.addEventListener('hashchange', () => location.reload());
+
+  /* ===== 6. 이미지 카드 ===== */
+  let cardCanvas = null, cardName = 'result.png';
+  function showCard(canvas, name) {
+    cardCanvas = canvas; cardName = name;
+    const pv = $('#card-preview');
+    pv.width = canvas.width; pv.height = canvas.height;
+    pv.getContext('2d').drawImage(canvas, 0, 0);
+    $('#cd-status').textContent = '';
+    const d = $('#card-dialog');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  $('#compat-card').addEventListener('click', () => {
+    const lc = state.lastCompat;
+    if (!lc) return;
+    showCard(Cd.compatCard({
+      meImg: dmImg(lc.me.pillars), otherNick: lc.other.nick, otherImg: dmImg(lc.other.pillars),
+      total: lc.res.total, relName: lc.n.relName, label: lc.n.label, axes: lc.res.axes, note: lc.n.good[0],
+    }), 'gunghap-card.png');
+  });
+  $('#saju-card').addEventListener('click', () => {
+    if (!state.saju) return;
+    const sj = I.sajuReport(state.saju);
+    showCard(Cd.sajuCard({
+      title: sj.dayMaster.title.replace(/^일간 [^·]+· /, '나는 ') + ' 같은 사람',
+      text: sj.dayMaster.text,
+      elements: state.saju.elementCounts.map((c, i) => ({ name: S.ELEMENTS[i] + '(' + S.ELEMENTS_H[i] + ')', count: c, color: I.ELEMENT_INFO[i].color })),
+    }), 'saju-card.png');
+  });
+  $('#cd-close').addEventListener('click', () => { const d = $('#card-dialog'); d.close ? d.close() : d.removeAttribute('open'); });
+  $('#cd-save').addEventListener('click', async () => {
+    if (!cardCanvas) return;
+    const r = await Cd.save(cardCanvas, cardName);
+    $('#cd-status').textContent = r === 'downloaded' ? '이미지를 저장했어요. 갤러리나 다운로드 폴더를 확인해 주세요.' : r === 'shared' ? '공유 창으로 보냈어요.' : '';
+    if (r !== 'cancel') $('#cd-status').className = 'status good';
+  });
 
   // 페이지를 떠나면 카메라 정리
   window.addEventListener('pagehide', () => F.stopCamera(video));
