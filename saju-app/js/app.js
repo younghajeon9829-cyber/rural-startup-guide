@@ -649,7 +649,12 @@
   }
 
   /* ===== 시작·마무리 ===== */
-  const startRefresh = () => { $('#start-saved').hidden = !loadProfile(); };
+  const startRefresh = () => {
+    const has = !!loadProfile();
+    $('#start-saved').hidden = !has;
+    $('#start-saved').classList.toggle('primary', has); // 저장된 정보가 있으면 이어가기를 강조
+    $('#start-new').classList.toggle('primary', !has);
+  };
   startRefresh();
   function resetAll() {
     state.saju = state.face = state.well = null; state.reportShown = false; state.invite = null; state.rel = null;
