@@ -693,6 +693,9 @@
     if (loadProfile()) $('#daily-saved').click(); else $('#daily-new').click();
   }
 
+  // 홈 화면 설치·오프라인 지원(HTTPS 또는 localhost에서만 동작)
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
   // 페이지를 떠나면 카메라 정리
   window.addEventListener('pagehide', () => F.stopCamera(video));
 })();

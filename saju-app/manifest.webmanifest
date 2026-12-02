@@ -1,0 +1,16 @@
+{
+  "name": "전영하 선생의 웰니스 사주관상",
+  "short_name": "사주관상",
+  "description": "사주·관상·궁합·오늘의 운세를 재미로 보는 웰니스 콘텐츠",
+  "lang": "ko",
+  "start_url": "./index.html#daily",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f0e4",
+  "theme_color": "#f6f0e4",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

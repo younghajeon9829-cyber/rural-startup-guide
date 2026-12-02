@@ -17,6 +17,7 @@ node tests/saju.test.js                        # 만세력 계산 검증
 - `js/card.js` 결과 이미지 카드(PNG) 생성·저장·공유
 - `js/daily.js` 오늘의 운세(일진·십성·합충), 선택 저장은 localStorage(본인이 체크한 경우만)
 - `js/reminder.js` 매일 알림(.ics 반복 일정·구글 캘린더 링크). 서버·개인정보 없이 기기 캘린더가 알림
+- `manifest.webmanifest`, `sw.js`, `icons/` 홈 화면 설치(PWA)·오프라인. 알림 2·3단계 설계는 `docs/notifications-plan.md`
 - `js/app.js` 화면 흐름
 
 ## 설계 원칙
