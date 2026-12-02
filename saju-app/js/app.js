@@ -90,14 +90,7 @@
     }
   });
 
-  $('#cam-shot').addEventListener('click', () => {
-    F.drawToCanvas(video, work);
-    F.stopCamera(video);
-    $('#camera').hidden = true;
-    $('#cam-shot').hidden = true;
-    $('#cam-start').hidden = false;
-    runAnalysis();
-  });
+  function takeShot() { clearCountdown(); F.drawToCanvas(video, work); F.stopCamera(video); $('#camera').hidden = true; $('#cam-shot').hidden = true; $('#cam-start').hidden = false; status('찰칵! 촬영되었습니다.'); runAnalysis(); } $('#cam-shot').addEventListener('click', takeShot);
 
   $('#file').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
