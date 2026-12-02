@@ -174,10 +174,6 @@ input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 0; }
 .deep-actions { margin: 0; padding-left: 18px; }
 .deep-actions li { margin-bottom: 8px; }
 
-.mentor-box { background: var(--paper); border: 1.5px solid var(--accent); border-radius: 12px; padding: 16px; margin-top: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
-.mentor-box h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); font-weight: 700; }
-.mentor-box p { margin: 0 0 12px; font-size: .88rem; color: var(--ink); line-height: 1.5; }
-.mentor-links { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn.small { padding: 8px 14px; font-size: .85rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
 
 .soon { font-size: .72rem; background: var(--ink); color: var(--bg); padding: 2px 8px; border-radius: 99px; vertical-align: middle; margin-left: 6px; }
