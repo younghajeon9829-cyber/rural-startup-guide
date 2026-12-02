@@ -240,8 +240,15 @@
     };
   }
 
+  // 양력 날짜(y,m,d)의 일진(日辰)
+  function dayPillarOf(y, m, d) {
+    const jdn = Math.floor(Date.UTC(y, m - 1, d) / 86400000) + 2440588;
+    const i = mod(jdn + 49, 60);
+    return pillar(i % 10, i % 12);
+  }
+
   return {
-    STEMS, STEMS_H, BRANCHES, BRANCHES_H, ANIMALS, ELEMENTS, ELEMENTS_H, GROUP_NAMES,
+    dayPillarOf, STEMS, STEMS_H, BRANCHES, BRANCHES_H, ANIMALS, ELEMENTS, ELEMENTS_H, GROUP_NAMES,
     BRANCH_ELEMENT, stemElement, stemYang, sunLongitude, findSolarTerm,
     jdFromUtcMs, utcMsFromJd, lunarToSolar, tenGod, calculate,
   };

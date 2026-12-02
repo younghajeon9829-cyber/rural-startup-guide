@@ -15,6 +15,7 @@ node tests/saju.test.js                        # 만세력 계산 검증
 - `js/face.js` 카메라/사진 → MediaPipe 얼굴 랜드마크 → 비율 구간
 - `js/compat.js` 궁합 계산(합·충·오행 보완, 대칭), `js/share.js` 공유 링크 인코딩·검증
 - `js/card.js` 결과 이미지 카드(PNG) 생성·저장·공유
+- `js/daily.js` 오늘의 운세(일진·십성·합충), 선택 저장은 localStorage(본인이 체크한 경우만)
 - `js/app.js` 화면 흐름
 
 ## 설계 원칙

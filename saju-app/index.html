@@ -9,7 +9,7 @@
 <meta property="og:title" content="전영하 선생의 웰니스 사주관상">
 <meta property="og:description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
 <meta name="theme-color" content="#f6f0e4">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 
@@ -32,10 +32,30 @@
     <p class="eyebrow">사주 · 관상 · 생활 리듬</p>
     <h1>타고난 흐름과<br>지금의 인상을 함께 봅니다</h1>
     <p class="lead">생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 이야기를 풀고, 오늘의 컨디션을 스스로 점검합니다. 재미와 자기 이해를 위한 콘텐츠이며 의학적 진단이 아닙니다.</p>
+    <div class="daily-entry" id="daily-entry">
+      <button class="btn primary" id="daily-saved" type="button" hidden>🌅 오늘의 운세 바로 보기</button>
+      <button class="btn" id="daily-new" type="button">🌅 오늘의 운세 먼저 보기</button>
+    </div>
   </section>
 
   <p class="alert" id="link-alert" role="alert" hidden>공유 링크가 올바르지 않거나 손상되었어요. 보낸 분께 링크를 다시 요청해 주세요. 아래에서 내 사주를 바로 볼 수도 있습니다.</p>
 
+
+
+  <!-- 오늘의 운세 -->
+  <section class="card res" id="step-daily" aria-labelledby="h-daily" hidden>
+    <p class="eyebrow" id="dy-date"></p>
+    <h2 id="h-daily">오늘의 운세</h2>
+    <div id="dy-body"></div>
+    <label class="check"><input type="checkbox" id="dy-save"><span>이 기기에 내 생년월일을 저장해서 다음에 바로 보기 <small>(서버로 전송되지 않으며 언제든 삭제할 수 있어요)</small></span></label>
+    <div class="btns">
+      <button class="btn ghost" id="dy-forget" type="button" hidden>저장된 정보 삭제</button>
+    </div>
+    <div class="btns end">
+      <button class="btn" id="dy-report" type="button">내 전체 리포트 보기</button>
+      <button class="btn ghost" id="dy-home" type="button">처음으로</button>
+    </div>
+  </section>
 
   <!-- 궁합 초대 안내 (링크로 들어온 사람) -->
   <section class="card" id="step-invite" aria-labelledby="h-invite" hidden>
@@ -269,6 +289,7 @@
     <div class="card" id="tab-well" role="tabpanel" hidden></div>
 
     <div class="btns end">
+      <button class="btn" id="to-daily" type="button">🌅 오늘의 운세</button>
       <button class="btn primary" id="share-open" type="button">💌 궁합 링크 보내기</button>
       <button class="btn" id="saju-card" type="button">🖼 이미지 카드</button>
       <button class="btn" id="print" type="button">인쇄·PDF 저장</button>
@@ -280,7 +301,7 @@
 <footer class="foot">
   <div class="wrap">
     <p><b>이용 안내</b> 이 서비스는 문화·오락과 자기 이해를 위한 콘텐츠입니다. 사주·관상 풀이는 과학적으로 검증된 예측이 아니며, 중요한 결정의 근거로 삼지 마세요.</p>
-    <p><b>개인정보</b> 입력한 생년월일과 얼굴 사진은 서버로 전송·저장되지 않고 이 브라우저 안에서만 처리됩니다. 쿠키·브라우저 저장소도 사용하지 않습니다.</p>
+    <p><b>개인정보</b> 입력한 생년월일과 얼굴 사진은 서버로 전송·저장되지 않고 이 브라우저 안에서만 처리됩니다. 기본적으로 쿠키·브라우저 저장소를 쓰지 않으며, 「이 기기에 저장」을 직접 선택한 경우에만 생년월일이 이 브라우저에 보관됩니다(언제든 삭제할 수 있고, 얼굴 사진은 저장하지 않습니다).</p>
     <p><b>궁합 공유</b> 궁합 링크에는 보내는 사람이 동의한 사주 글자와 별명만 담기며, 링크 주소의 해시(#) 뒤에 들어 있어 서버로 전송되지 않습니다. 받은 사람이 입력한 정보는 상대에게 자동 전달되지 않습니다. 만 14세 미만은 이용하지 말아 주세요.</p>
     <p><b>사이트 운영 관리자</b><br><b>전영하 선생의 웰니스사주관상연구소 연락처 010-6524-7979</b></p>
   </div>
@@ -291,7 +312,8 @@
 <script src="js/compat.js"></script>
 <script src="js/share.js"></script>
 <script src="js/card.js"></script>
+<script src="js/daily.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

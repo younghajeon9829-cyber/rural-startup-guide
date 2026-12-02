@@ -2,14 +2,14 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card;
+  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card, Dy = window.Daily;
 
-  const state = { saju: null, face: null, well: null, mode: 'normal', invite: null, rel: null };
-  const sections = { saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat') };
+  const state = { saju: null, face: null, well: null, mode: 'normal', invite: null, rel: null, input: null, reportShown: false };
+  const sections = { saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat'), daily: $('#step-daily') };
   const order = ['saju', 'face', 'well', 'result'];
 
   function go(step) {
-    $('#hero').hidden = step !== 'saju' || state.mode === 'invite';
+    $('#hero').hidden = step !== 'saju' || state.mode !== 'normal';
     Object.keys(sections).forEach((k) => (sections[k].hidden = k !== step));
     const at = order.indexOf(step);
     $$('.steps li').forEach((li, i) => {
@@ -58,16 +58,19 @@
       if (!Number.isInteger(h) || h < 0 || h > 23) return fail('태어난 시(0~23)를 입력하거나 “시각을 몰라요”를 체크해 주세요.');
       if (!Number.isInteger(mi) || mi < 0 || mi > 59) return fail('분은 0~59 사이로 입력해 주세요.');
     }
+    const inp = {
+      y, m, d, calendar, leap: $('#leap').checked,
+      hour: h, minute: mi, gender: $('input[name=gender]:checked').value,
+      correct30: $('#correct30').checked && !noTime,
+    };
     try {
-      state.saju = S.calculate({
-        y, m, d, calendar, leap: $('#leap').checked,
-        hour: h, minute: mi, gender: $('input[name=gender]:checked').value,
-        correct30: $('#correct30').checked && !noTime,
-      });
+      state.saju = S.calculate(inp);
+      state.input = inp;
     } catch (ex) {
       return fail(ex.message);
     }
     if (state.mode === 'invite' && state.invite) showCompat();
+    else if (state.mode === 'daily') showDaily();
     else go('face');
   });
 
@@ -390,6 +393,7 @@
     renderWell(state.well);
     renderDeep(r, sj, fr);
     selectTab('saju');
+    state.reportShown = true;
     go('result');
   }
 
@@ -408,6 +412,7 @@
   $('#restart').addEventListener('click', () => {
     state.saju = state.face = state.well = null;
     setMode('normal');
+    state.reportShown = false;
     F.clearCanvas(work);
     $('#face-done').hidden = true;
     $('#face-next').hidden = true;
@@ -426,8 +431,9 @@
     if (m === 'normal') { state.invite = null; state.rel = null; clearHash(); }
     document.body.dataset.mode = m;
     const inv = m === 'invite';
-    $('#saju-h-text').textContent = inv ? '내 생년월일 입력' : '사주 입력';
-    $('#saju-submit').textContent = inv ? '궁합 보기' : '사주 계산하고 다음으로';
+    const dly = m === 'daily';
+    $('#saju-h-text').textContent = inv ? '내 생년월일 입력' : dly ? '오늘의 운세 · 내 생년월일' : '사주 입력';
+    $('#saju-submit').textContent = inv ? '궁합 보기' : dly ? '오늘의 운세 보기' : '사주 계산하고 다음으로';
     $('#gender-note').textContent = inv ? '(궁합에는 쓰이지 않아요. 내 전체 리포트의 대운 계산에만 쓰입니다)' : '(대운 방향 계산에 쓰입니다)';
   }
 
@@ -596,6 +602,68 @@
     $('#cd-status').textContent = r === 'downloaded' ? '이미지를 저장했어요. 갤러리나 다운로드 폴더를 확인해 주세요.' : r === 'shared' ? '공유 창으로 보냈어요.' : '';
     if (r !== 'cancel') $('#cd-status').className = 'status good';
   });
+
+  /* ===== 7. 오늘의 운세 ===== */
+  const PROFILE_KEY = 'wsj.profile.v1';
+  function loadProfile() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PROFILE_KEY));
+      const okInt = (x) => Number.isInteger(x);
+      if (!v || !okInt(v.y) || !okInt(v.m) || !okInt(v.d) || !['solar', 'lunar'].includes(v.calendar) || !['M', 'F'].includes(v.gender)) return null;
+      if (v.hour !== null && !okInt(v.hour)) return null;
+      return { y: v.y, m: v.m, d: v.d, calendar: v.calendar, leap: !!v.leap, hour: v.hour, minute: v.minute || 0, gender: v.gender, correct30: !!v.correct30 };
+    } catch (e) { return null; }
+  }
+  const saveProfile = (o) => { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } };
+  const clearProfile = () => { try { localStorage.removeItem(PROFILE_KEY); } catch (e) { /* 무시 */ } };
+
+  function todayKST() {
+    const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+    return { y, m, d };
+  }
+  const COLOR = ['초록 계열', '붉은 계열', '노랑·갈색 계열', '흰색·은색 계열', '파랑·검정 계열'];
+  const stars = (n) => `<span class="stars" role="img" aria-label="5점 중 ${n}점">${'★'.repeat(n)}<span class="off">${'★'.repeat(5 - n)}</span></span>`;
+
+  function showDaily() {
+    const t = todayKST();
+    const r = Dy.daily(state.saju, t);
+    const wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay()];
+    $('#dy-date').textContent = `${t.y}년 ${t.m}월 ${t.d}일 ${wd}요일`;
+    $('#dy-body').innerHTML = `
+      <div class="today-box">오늘은 <b>${r.today.name}(${r.today.hanja})</b>일 · 나에게는 <b>${r.god}</b>의 흐름입니다.</div>
+      <p>${r.text}</p>${r.branchText ? `<p>${r.branchText}</p>` : ''}
+      ${r.axes.map((a) => `<div class="srow"><span>${a.name}</span>${stars(a.stars)}</div>`).join('')}
+      <h3>${r.action.split(': ')[0]}</h3><p>${r.action.split(': ')[1]}</p>
+      <h3>오늘의 생활 팁</h3><p>${r.life}</p>
+      <h3>오늘의 색</h3><p><span class="colordot" style="background:${I.ELEMENT_INFO[r.weakElement].color}"></span>${COLOR[r.weakElement]}의 소품이나 옷을 곁들이면 기분 전환에 좋아요. 사주에서 상대적으로 약한 ${S.ELEMENTS[r.weakElement]}(${S.ELEMENTS_H[r.weakElement]})의 기운을 가볍게 채우는 재미로 봐 주세요.</p>
+      <p class="disc">전통 명리의 일진과 내 사주의 관계를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 건강·사고·재산 같은 실제 일을 예측하거나 진단하지 않으며, 생활 팁은 일반적인 습관 제안입니다.</p>`;
+    const saved = !!loadProfile();
+    $('#dy-save').checked = saved;
+    $('#dy-forget').hidden = !saved;
+    go('daily');
+  }
+  $('#dy-save').addEventListener('change', (e) => {
+    if (e.target.checked) { if (!saveProfile(state.input)) { e.target.checked = false; alert('이 브라우저에서는 저장할 수 없어요. (사생활 보호 모드일 수 있습니다)'); return; } }
+    else clearProfile();
+    $('#dy-forget').hidden = !e.target.checked;
+  });
+  $('#dy-forget').addEventListener('click', () => { clearProfile(); $('#dy-save').checked = false; $('#dy-forget').hidden = true; $('#daily-saved').hidden = true; });
+  $('#dy-home').addEventListener('click', () => { setMode('normal'); refreshDailyEntry(); go('saju'); });
+  $('#dy-report').addEventListener('click', () => {
+    setMode('normal');
+    if (state.reportShown) render(); else go('face');
+  });
+  $('#daily-new').addEventListener('click', () => { setMode('daily'); go('saju'); });
+  $('#daily-saved').addEventListener('click', () => {
+    const p = loadProfile();
+    if (!p) { clearProfile(); refreshDailyEntry(); return; }
+    try { state.saju = S.calculate(p); state.input = p; } catch (e) { clearProfile(); refreshDailyEntry(); return; }
+    setMode('daily');
+    showDaily();
+  });
+  $('#to-daily').addEventListener('click', () => { if (!state.saju) return; setMode('daily'); showDaily(); });
+  function refreshDailyEntry() { $('#daily-saved').hidden = !loadProfile(); }
+  refreshDailyEntry();
 
   // 페이지를 떠나면 카메라 정리
   window.addEventListener('pagehide', () => F.stopCamera(video));
