@@ -218,5 +218,97 @@
     return { bars, tips, concern };
   }
 
-  return { sajuReport, faceReport, combinedReport, wellnessReport, ELEMENT_INFO, FACE, GROUP };
+  /* ---------- 심층 리포트 (더 깊이 보고 싶다면) ---------- */
+  function deepReport(r, sj, fr) {
+    const dm = r.dayMaster;
+    const dmElem = dm.element;
+    const strongEl = sj.strongElements && sj.strongElements.length ? sj.strongElements[0] : 0;
+    const weakEl = sj.weakElements && sj.weakElements.length ? sj.weakElements[0] : 4;
+    const topStruct = (sj.structure && sj.structure.length) ? sj.structure[0] : { name: '비겁', label: '자기 힘·동료' };
+
+    // 1. 올해의 월별 운세
+    const months = [
+      {
+        season: '봄 (2~4월 · 묘/진월)',
+        theme: '새로운 기획과 인연의 시작',
+        desc: (dmElem === 0 || dmElem === 1)
+          ? '생기와 활력이 살아나는 시기입니다. 새로운 프로젝트나 학습을 시작하기에 가장 적합하며, 뜻이 맞는 조력자를 만나기 쉽습니다.'
+          : '주변의 움직임이 빨라지는 시기입니다. 성급하게 결론을 내리기보다는 차분히 준비하고 기획을 다듬는 데 집중하세요.'
+      },
+      {
+        season: '여름 (5~7월 · 사/오/미월)',
+        theme: '활동 확장과 대외적 추진',
+        desc: (dmElem === 1 || dmElem === 2)
+          ? '열정이 최고조에 달하고 대외적인 성과가 드러나는 때입니다. 적극적으로 자신과 성과를 알리되, 과로와 감정 과열은 경계하세요.'
+          : '활동 반경이 넓어지며 바빠지는 시기입니다. 지출 관리와 건강 루틴을 먼저 챙겨 에너지가 방전되지 않도록 조절하세요.'
+      },
+      {
+        season: '가을 (8~10월 · 신/유/술월)',
+        theme: '결실 수확과 계약·정리',
+        desc: (dmElem === 3 || dmElem === 4)
+          ? '노력했던 일의 결실을 맺고 실속을 챙기기에 유리한 계절입니다. 중요한 계약이나 정리 정돈, 마무리 작업에 최고의 타이밍입니다.'
+          : '성과와 실속을 냉정하게 평가받는 시기입니다. 맺고 끊음을 분명히 하고, 불필요한 약속이나 지출은 가지치기하세요.'
+      },
+      {
+        season: '겨울 (11~1월 · 해/자/축월)',
+        theme: '내실 다지기와 다음 도약 준비',
+        desc: (dmElem === 4 || dmElem === 0)
+          ? '지혜와 통찰력이 깊어지는 시기입니다. 외부 활동보다는 내실을 다지고, 책을 읽거나 내년을 준비하는 기획에 힘이 실립니다.'
+          : '에너지를 비축해야 하는 휴식의 계절입니다. 무리한 투자나 확장은 피하고 건강과 가족과의 시간을 우선하세요.'
+      }
+    ];
+
+    // 2. 사업운·재물운
+    const bizTypes = {
+      '비겁': {
+        fit: '독립형 1인 기업, 전문 기술직, 프랜차이즈 가맹, 독립 컨설팅',
+        strategy: '자기 주도성이 강하므로 간섭받지 않는 독립적인 사업이 맞습니다. 동업보다는 각자의 권한과 지분이 명확한 협력 구조를 만드세요.',
+        money: '주변 사람으로 인해 돈이 새어나가지 않도록 금전 거래와 보증을 피하고, 수익을 안전 자산으로 묶어두는 관리가 필수입니다.'
+      },
+      '식상': {
+        fit: '콘텐츠 창작, 외식·푸드케어, 교육·강연, 기획 및 아이디어 사업',
+        strategy: '말과 기술, 창의력으로 가치를 만드는 사업이 천직입니다. 완벽한 준비를 기다리지 말고 작은 규모로 빠르게 시장 반응을 테스트하세요.',
+        money: '버는 속도만큼 지출도 커질 수 있습니다. 고정비(월세, 인건비)를 최소화하고 안정적인 현금 흐름을 만드는 데 주력하세요.'
+      },
+      '재성': {
+        fit: '유통 및 무역, 상업·도소매, 프랜차이즈 운영, 자산 운용',
+        strategy: '돈의 흐름과 시장 기회를 포착하는 감각이 탁월합니다. 상품 소싱과 유통 채널 확보에 강점을 발휘할 수 있습니다.',
+        money: '투자와 확장에 능하지만, 무리한 레버리지(대출)는 피해야 합니다. 경기 변동에 대비한 6개월 치 비상 자금을 항상 유지하세요.'
+      },
+      '관성': {
+        fit: '공공 조달 및 용역, 협회·법인 위탁 사업, 인허가 기반 비즈니스, 프랜차이즈 본사',
+        strategy: '제도와 신용, 조직을 활용하는 사업에 강합니다. 관공서 지원사업이나 공식 인증을 획득하면 공신력이 배가됩니다.',
+        money: '계획적이고 원칙적인 자금 관리가 돋보입니다. 신용을 바탕으로 한 금융 활용이 유리하며 세무와 규정을 철저히 지키는 것이 곧 절세입니다.'
+      },
+      '인성': {
+        fit: '지식 창업, 저술 및 출판, 자문·코칭, 연구개발(R&D), 문화·예술 기획',
+        strategy: '전문 지식과 자격, 브랜드 평판으로 승부하는 사업이 적합합니다. 생각에만 머물지 않도록 실행력 있는 파트너와 손잡으면 날개를 답니다.',
+        money: '재물 욕심보다는 명예와 배움에 집중하기 쉽습니다. 자신의 지식과 노하우를 무료로 퍼주지 말고 정당한 가치를 가격표로 매기세요.'
+      }
+    };
+    const biz = bizTypes[topStruct.name] || bizTypes['비겁'];
+
+    // 3. 부부·궁합
+    const elNames = ['목(木 · 나무)', '화(火 · 불)', '토(土 · 흙)', '금(金 · 쇠)', '수(水 · 물)'];
+    const complementEl = elNames[weakEl] || '토(土 · 흙)';
+    const matchAdvice = `나에게 상대적으로 부족한 <b>${complementEl}</b>의 기운을 지닌 사람과 함께할 때 심리적 안정감과 시너지가 큽니다. 갈등이 생길 때는 내 기준을 상대에게 요구하기보다, 서로 타고난 표현 방식의 차이를 인정하는 대화법이 해법입니다.`;
+
+    // 4. 맞춤 행동 조언 3가지
+    const faceKw = (fr && fr.keywords && fr.keywords.length) ? fr.keywords[0] : '밝은 인상';
+    const actions = [
+      `<b>생활 습관:</b> 부족한 ${EL[weakEl]} 기운을 보완하기 위해 ${ELEMENT_INFO[weakEl].less}`,
+      `<b>일과 사업:</b> 강점인 <b>${topStruct.label}</b>의 힘을 살려, 이번 달에는 미뤄두었던 ${topStruct.name === '식상' ? '새로운 콘텐츠나 기획안을' : topStruct.name === '재성' ? '지출 구조 정리와 새로운 판로를' : '핵심 목표 1가지를'} 구체적으로 실행해 보세요.`,
+      `<b>관계와 소통:</b> 관상에서 돋보이는 <b>${faceKw}</b>의 매력을 의식하며, 먼저 웃는 얼굴로 대화를 열면 주변에서 뜻밖의 도움을 얻습니다.`
+    ];
+
+    return {
+      months,
+      biz: { ...biz, struct: topStruct.label },
+      match: { complementEl, matchAdvice },
+      actions,
+      year: r.thisYear ? r.thisYear.year : new Date().getFullYear()
+    };
+  }
+
+  return { sajuReport, faceReport, combinedReport, wellnessReport, deepReport, ELEMENT_INFO, FACE, GROUP };
 });

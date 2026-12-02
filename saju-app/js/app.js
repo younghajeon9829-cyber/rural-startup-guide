@@ -16,7 +16,13 @@
       li.classList.toggle('on', i === at);
       li.classList.toggle('done', i < at);
     });
-    if (step !== 'face') F.stopCamera($('#video'));
+    if (step !== 'face') {
+      clearCountdown();
+      F.stopCamera($('#video'));
+      $('#camera').hidden = true;
+      $('#cam-shot').hidden = true;
+      $('#cam-start').hidden = false;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -67,6 +73,48 @@
   /* ===== 2. 관상 ===== */
   const video = $('#video'), work = $('#work');
   const status = (msg, cls) => { const el = $('#face-status'); el.textContent = msg; el.className = 'status ' + (cls || ''); };
+  let countdownTimer = null;
+
+  function clearCountdown() {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+    const cd = $('#cam-countdown');
+    if (cd) { cd.hidden = true; cd.innerHTML = ''; }
+  }
+
+  function takeShot() {
+    clearCountdown();
+    F.drawToCanvas(video, work);
+    F.stopCamera(video);
+    $('#camera').hidden = true;
+    $('#cam-shot').hidden = true;
+    $('#cam-start').hidden = false;
+    runAnalysis();
+  }
+
+  function startCountdown() {
+    clearCountdown();
+    let left = 5;
+    const cd = $('#cam-countdown');
+    const render = () => {
+      cd.hidden = false;
+      cd.innerHTML = `<span class="cnt-num">${left}</span><span class="cnt-msg">화면 중앙을 바라봐 주세요</span>`;
+      status(`화면 중앙을 바라봐 주세요. ${left}초 후 자동으로 촬영합니다.`);
+    };
+    render();
+    countdownTimer = setInterval(() => {
+      left -= 1;
+      if (left > 0) {
+        render();
+      } else {
+        clearCountdown();
+        status('찰칵! 촬영되었습니다.');
+        takeShot();
+      }
+    }, 1000);
+  }
 
   $('#face-consent').addEventListener('change', (e) => {
     const on = e.target.checked;
@@ -77,27 +125,22 @@
 
   $('#cam-start').addEventListener('click', async () => {
     try {
+      clearCountdown();
       status('카메라를 여는 중…');
       await F.startCamera(video);
       $('#camera').hidden = false;
       $('#face-tips').hidden = false;
       $('#cam-shot').hidden = false;
       $('#cam-start').hidden = true;
-      status('얼굴을 동그란 안내선 안에 맞추고 촬영하세요.');
+      startCountdown();
     } catch (ex) {
+      clearCountdown();
       const denied = ex && (ex.name === 'NotAllowedError' || ex.name === 'SecurityError');
       status(denied ? '카메라 권한이 거부되었어요. 브라우저 설정에서 허용하거나 “사진 선택”을 이용해 주세요.' : ex.message || '카메라를 열 수 없어요.', 'bad');
     }
   });
 
-  $('#cam-shot').addEventListener('click', () => {
-    F.drawToCanvas(video, work);
-    F.stopCamera(video);
-    $('#camera').hidden = true;
-    $('#cam-shot').hidden = true;
-    $('#cam-start').hidden = false;
-    runAnalysis();
-  });
+  $('#cam-shot').addEventListener('click', takeShot);
 
   $('#file').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
@@ -269,6 +312,74 @@
       <p class="disc">AI가 아니라 입력하신 응답을 바탕으로 한 생활 리듬 점검이며, 의학적 진단이 아닙니다. 이상 증상이 있으면 의료기관에 상담하세요.</p>`;
   }
 
+  function renderDeep(r, sj, fr) {
+    const el = $('#deep-accordion');
+    if (!el) return;
+    const dp = I.deepReport(r, sj, fr);
+    el.innerHTML = `
+      <details class="deep-item" open>
+        <summary>
+          <div>
+            <b>📅 올해(${dp.year}년)의 월별 운세</b>
+            <span class="deep-sub">열두 달 흐름과 계절별 조심할 시기</span>
+          </div>
+        </summary>
+        <div class="deep-body">
+          ${dp.months.map((m) => `
+            <h4>${m.season} · ${m.theme}</h4>
+            <p>${m.desc}</p>
+          `).join('')}
+        </div>
+      </details>
+
+      <details class="deep-item">
+        <summary>
+          <div>
+            <b>💼 사업운·재물운 (${dp.biz.struct} 중심)</b>
+            <span class="deep-sub">적성과 창업 분야, 돈의 흐름 관리</span>
+          </div>
+        </summary>
+        <div class="deep-body">
+          <h4>추천 사업·활동 분야</h4>
+          <p>${dp.biz.fit}</p>
+          <h4>사업 성공 전략</h4>
+          <p>${dp.biz.strategy}</p>
+          <h4>재물 관리 및 현금 흐름 팁</h4>
+          <p>${dp.biz.money}</p>
+        </div>
+      </details>
+
+      <details class="deep-item">
+        <summary>
+          <div>
+            <b>💖 부부·궁합 & 대인관계</b>
+            <span class="deep-sub">서로를 채워주는 오행 궁합과 소통법</span>
+          </div>
+        </summary>
+        <div class="deep-body">
+          <h4>나와 잘 맞는 기운</h4>
+          <p>내 사주에서 가장 필요한 기운은 <b>${dp.match.complementEl}</b>입니다. 이 기운을 품은 사람을 만나면 마음이 편안해지고 서로의 부족한 점을 채워줍니다.</p>
+          <h4>화목을 지키는 소통 조언</h4>
+          <p>${dp.match.matchAdvice}</p>
+        </div>
+      </details>
+
+      <details class="deep-item">
+        <summary>
+          <div>
+            <b>🎯 맞춤 행동 조언</b>
+            <span class="deep-sub">사주와 인상이 가리키는 실천 과제 3가지</span>
+          </div>
+        </summary>
+        <div class="deep-body">
+          <ul class="deep-actions">
+            ${dp.actions.map((a) => `<li>${a}</li>`).join('')}
+          </ul>
+        </div>
+      </details>
+    `;
+  }
+
   function render() {
     const r = state.saju;
     const sj = I.sajuReport(r);
@@ -276,6 +387,7 @@
     const fr = renderFace(state.face);
     renderCombo(r, sj, fr);
     renderWell(state.well);
+    renderDeep(r, sj, fr);
     selectTab('saju');
     go('result');
   }
@@ -283,6 +395,8 @@
   function selectTab(name) {
     $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
     ['saju', 'face', 'combo', 'well'].forEach((k) => ($('#tab-' + k).hidden = k !== name));
+    const deep = $('#deep-section');
+    if (deep) deep.hidden = (name !== 'saju');
   }
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tab]');
