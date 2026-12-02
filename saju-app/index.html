@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마음과 인상을 읽는 웰니스 사주관상</title>
 <meta name="description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
-<meta property="og:type" content="website"><meta property="og:title" content="마음과 인상을 읽는 웰니스 사주관상"><meta property="og:description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다."><meta name="theme-color" content="#f6f0e4">
-<link rel="stylesheet" href="css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="마음과 인상을 읽는 웰니스 사주관상">
+<meta property="og:description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
+<meta name="theme-color" content="#f6f0e4">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 
@@ -92,7 +95,8 @@
 
     <div class="camera" id="camera" hidden>
       <video id="video" playsinline muted></video>
-      <div class="guide" aria-hidden="true"></div><div class="countdown" id="cam-countdown" hidden aria-live="polite"></div>
+      <div class="guide" aria-hidden="true"></div>
+      <div class="countdown" id="cam-countdown" hidden aria-live="polite"></div>
     </div>
     <canvas id="work" hidden></canvas>
     <p class="tips" id="face-tips" hidden>정면을 바라보고, 얼굴에 그늘이 지지 않는 밝은 곳에서, 앞머리와 안경은 가능하면 치우고 무표정에 가깝게 찍어 주세요.</p>
@@ -157,13 +161,18 @@
     <div class="card" id="tab-combo" role="tabpanel" hidden></div>
     <div class="card" id="tab-well" role="tabpanel" hidden></div>
 
-    <div class="card premium">
-      <h3>더 깊이 보고 싶다면 <span class="soon">준비 중</span></h3>
-      <div class="pgrid">
-        <div><b>올해의 월별 운세</b><span>열두 달 흐름과 조심할 시기</span></div>
-        <div><b>사업운·재물운</b><span>적성, 창업 시기, 돈의 흐름</span></div>
-        <div><b>부부·궁합</b><span>두 사람의 오행 궁합과 소통법</span></div>
-        <div><b>맞춤 행동 조언</b><span>이번 달 실천 과제 3가지</span></div>
+    <div class="card premium" id="deep-section">
+      <h3>더 깊이 보고 싶다면</h3>
+      <p class="muted">타고난 사주와 인상을 바탕으로 월별 운세, 사업·재물운, 부부·궁합, 실천 과제를 깊이 있게 풀었습니다. 각 항목을 누르면 상세 내용이 열립니다.</p>
+      <div class="deep-list" id="deep-accordion"></div>
+
+      <div class="mentor-box">
+        <h4>생각디자이너 전영하의 인생 2막 연구소</h4>
+        <p>40년 공직 행정·창업 컨설팅 경험을 바탕으로 은퇴 후 새로운 일과 소득, 인생 2막 설계를 돕습니다.</p>
+        <div class="mentor-links">
+          <a class="btn primary small" href="tel:01065247979">📞 1:1 상담·특강 문의 (010-6524-7979)</a>
+          <a class="btn small" href="https://www.youtube.com/@%EC%A0%84%EC%98%81%ED%95%98%EC%9D%98%EC%9D%B8%EC%83%9D2%EB%A7%89%EC%97%B0%EA%B5%AC%EC%86%8C" target="_blank" rel="noopener">▶️ 인생 2막 유튜브</a>
+        </div>
       </div>
     </div>
 
@@ -184,8 +193,8 @@
 </footer>
 
 <script src="js/saju.js"></script>
-<script src="js/interpret.js"></script>
+<script src="js/interpret.js?v=2"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
