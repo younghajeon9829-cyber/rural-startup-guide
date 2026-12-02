@@ -395,6 +395,8 @@
   function selectTab(name) {
     $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
     ['saju', 'face', 'combo', 'well'].forEach((k) => ($('#tab-' + k).hidden = k !== name));
+    const deep = $('#deep-section');
+    if (deep) deep.hidden = (name !== 'saju');
   }
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tab]');
