@@ -515,13 +515,17 @@
     $('#sd-contents').textContent = pillarText(me.pillars);
     $('#sd-warn').hidden = kind !== 'reply';
     $('#sd-ok').checked = false;
+    $('#sd-make').hidden = false;
     $('#sd-make').disabled = true;
     $('#sd-out').hidden = true;
     $('#sd-status').textContent = '';
     $('#sd-nick').value = '';
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
-  $('#sd-ok').addEventListener('change', (e) => ($('#sd-make').disabled = !e.target.checked));
+  const resetShareOut = () => { $('#sd-out').hidden = true; $('#sd-make').hidden = false; $('#sd-make').disabled = !$('#sd-ok').checked; $('#sd-status').textContent = ''; };
+  $('#sd-ok').addEventListener('change', resetShareOut);
+  $('#sd-nick').addEventListener('input', () => { if (!$('#sd-out').hidden) resetShareOut(); }); // 별명을 고치면 링크를 다시 만들게 함
+  $('#sd-link').addEventListener('focus', (e) => e.target.select());
   $('#sd-close').addEventListener('click', () => (dlg.close ? dlg.close() : dlg.removeAttribute('open')));
   $('#sd-make').addEventListener('click', () => {
     const nick = Sh.cleanNick($('#sd-nick').value);
@@ -531,7 +535,10 @@
     $('#sd-link').value = location.origin + location.pathname + hash;
     $('#sd-out').hidden = false;
     $('#sd-share').hidden = !navigator.share;
-    $('#sd-make').disabled = true;
+    $('#sd-make').hidden = true;
+    const st = $('#sd-status');
+    st.textContent = navigator.share ? '“보내기”로 카톡·문자 등을 고르거나, “링크 복사” 후 1:1 대화창에 붙여넣으세요.' : '“링크 복사”를 누른 뒤 카톡·문자 1:1 대화창에 붙여넣어 보내 주세요.';
+    st.className = 'status';
     $('#share-done').hidden = false;
   });
   $('#sd-share').addEventListener('click', async () => {
@@ -541,10 +548,14 @@
   });
   $('#sd-copy').addEventListener('click', async () => {
     const inp = $('#sd-link');
-    try { await navigator.clipboard.writeText(inp.value); }
-    catch (e) { inp.select(); document.execCommand('copy'); }
-    $('#sd-status').textContent = '링크를 복사했어요. 1:1 대화로 보내 주세요.';
-    $('#sd-status').className = 'status good';
+    let ok = false;
+    try { await navigator.clipboard.writeText(inp.value); ok = true; }
+    catch (e) {
+      try { inp.focus(); inp.select(); inp.setSelectionRange(0, inp.value.length); ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    }
+    const st = $('#sd-status');
+    if (ok) { st.textContent = '링크를 복사했어요. 1:1 대화로 보내 주세요.'; st.className = 'status good'; }
+    else { inp.focus(); inp.select(); st.textContent = '자동 복사가 되지 않아요. 위 주소를 길게 눌러 「복사」한 뒤 붙여넣어 주세요.'; st.className = 'status bad'; }
   });
 
   $('#hub-share').addEventListener('click', () => { if (state.saju) openShare('invite'); });
