@@ -14,46 +14,73 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사주관상">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#" aria-label="전영하 선생의 웰니스 사주관상 처음으로"><span class="seal" aria-hidden="true">命</span><span>전영하 선생의 웰니스 사주관상</span></a>
-    <ol class="steps" aria-label="진행 단계">
-      <li data-step="saju" class="on">사주</li>
+    <a class="brand" id="brand" href="./" aria-label="전영하 선생의 웰니스 사주관상 홈"><span class="seal" aria-hidden="true">命</span><span>전영하 선생의 웰니스 사주관상</span></a>
+    <ol class="steps" aria-label="진행 단계" hidden>
+      <li data-step="saju" class="on">입력</li>
       <li data-step="face">관상</li>
-      <li data-step="well">마음 점검</li>
+      <li data-step="well">점검</li>
       <li data-step="result">리포트</li>
+      <li data-step="share">궁합</li>
+      <li data-step="daily">운세</li>
     </ol>
   </div>
 </header>
 
 <main class="wrap">
 
-  <!-- 소개 -->
-  <section class="hero" id="hero">
-    <p class="eyebrow">사주 · 관상 · 생활 리듬</p>
-    <h1>타고난 흐름과<br>지금의 인상을 함께 봅니다</h1>
+  <!-- 0. 시작 -->
+  <section class="hero" id="s-start" aria-labelledby="h-start">
+    <p class="eyebrow">사주 · 관상 · 궁합 · 오늘의 운세</p>
+    <h1 id="h-start">타고난 흐름과<br>지금의 인상을 함께 봅니다</h1>
     <p class="lead">생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 이야기를 풀고, 오늘의 컨디션을 스스로 점검합니다. 재미와 자기 이해를 위한 콘텐츠이며 의학적 진단이 아닙니다.</p>
-    <div class="daily-entry" id="daily-entry">
-      <button class="btn primary" id="daily-saved" type="button" hidden>🌅 오늘의 운세 바로 보기</button>
-      <button class="btn" id="daily-new" type="button">🌅 오늘의 운세 먼저 보기</button>
+    <p class="alert" id="link-alert" role="alert" hidden>공유 링크가 올바르지 않거나 손상되었어요. 보낸 분께 링크를 다시 요청해 주세요. 아래에서 내 사주를 바로 볼 수도 있습니다.</p>
+    <ol class="roadmap" aria-label="진행 순서">
+      <li>내 정보 입력</li><li>사진으로 인상 보기</li><li>생활 점검</li><li>내 리포트</li><li>궁합</li><li>오늘의 운세</li>
+    </ol>
+    <div class="btns">
+      <button class="btn primary" id="start-saved" type="button" hidden>저장된 정보로 이어가기</button>
+      <button class="btn" id="start-new" type="button">내 생년월일로 시작하기</button>
+    </div>
+    <p class="muted small-note">약 1분이면 첫 결과를 볼 수 있어요. 사진과 점검은 건너뛸 수 있습니다.</p>
+  </section>
+
+  <!-- 궁합 보내기 (로드맵 5단계) -->
+  <section class="card" id="s-share" aria-labelledby="h-share" hidden>
+    <h2 id="h-share">궁합 보내기 <small>(선택)</small></h2>
+    <p>링크를 보내면 상대가 <b>자기 생년월일만 넣고</b> 두 사람의 관계 매칭도를 볼 수 있어요. 상대가 원하지 않으면 아무것도 남지 않습니다.</p>
+    <div class="btns">
+      <button class="btn primary" id="hub-share" type="button">궁합 링크 만들기</button>
+    </div>
+    <p class="status" id="share-done" role="status" hidden>링크를 만들었어요. 1:1 대화로 보내 주세요.</p>
+    <div class="btns end">
+      <button class="btn ghost" id="share-back" type="button">이전</button>
+      <button class="btn primary" id="share-next" type="button">다음 · 오늘의 운세</button>
     </div>
   </section>
 
-  <p class="alert" id="link-alert" role="alert" hidden>공유 링크가 올바르지 않거나 손상되었어요. 보낸 분께 링크를 다시 요청해 주세요. 아래에서 내 사주를 바로 볼 수도 있습니다.</p>
-
-
+  <!-- 내보내기 -->
+  <dialog id="export-dialog" aria-labelledby="ex-title">
+    <h3 id="ex-title">내보내기</h3>
+    <div class="btns">
+      <button class="btn" id="exp-card" type="button">🖼 내 사주 이미지 카드</button>
+      <button class="btn" id="exp-print" type="button">🖨 인쇄·PDF 저장</button>
+    </div>
+    <div class="btns end"><button class="btn ghost" id="exp-close" type="button">닫기</button></div>
+  </dialog>
 
   <!-- 오늘의 운세 -->
   <section class="card res" id="step-daily" aria-labelledby="h-daily" hidden>
     <p class="eyebrow" id="dy-date"></p>
     <h2 id="h-daily">오늘의 운세</h2>
     <div id="dy-body"></div>
-    <div class="remind" id="dy-remind">
-      <h3>🔔 매일 알림 받기</h3>
+    <details class="remind" id="dy-remind">
+      <summary>🔔 매일 알림 받기 · 설정</summary>
       <p class="muted">정한 시간에 폰 알림이 울리고, 눌러서 바로 오늘의 운세를 볼 수 있어요. 알림에는 생년월일이 담기지 않습니다.</p>
       <label for="rm-time">알림 시간</label>
       <select id="rm-time"></select>
@@ -67,14 +94,10 @@
         <p class="muted"><b>아이폰</b> Safari에서 공유 버튼 → 「홈 화면에 추가」<br><b>안드로이드</b> Chrome 메뉴(⋮) → 「홈 화면에 추가」</p>
       </details>
       <p class="muted">💬 카카오톡으로 받기 <span class="soon">준비 중</span></p>
-    </div>
-    <label class="check"><input type="checkbox" id="dy-save"><span>이 기기에 내 생년월일을 저장해서 다음에 바로 보기 <small>(서버로 전송되지 않으며 언제든 삭제할 수 있어요)</small></span></label>
-    <div class="btns">
-      <button class="btn ghost" id="dy-forget" type="button" hidden>저장된 정보 삭제</button>
-    </div>
+    </details>
     <div class="btns end">
-      <button class="btn" id="dy-report" type="button">내 전체 리포트 보기</button>
-      <button class="btn ghost" id="dy-home" type="button">처음으로</button>
+      <button class="btn ghost" id="dy-back" type="button">이전</button>
+      <button class="btn primary" id="dy-menu" type="button">마치기</button>
     </div>
   </section>
 
@@ -92,7 +115,7 @@
       </ul>
     </div>
     <div class="btns end">
-      <button class="btn ghost" id="inv-skip" type="button">나만의 사주 보기</button>
+      <button class="btn" id="inv-saved" type="button" hidden>저장된 내 정보로 보기</button>
       <button class="btn primary" id="inv-start" type="button">내 생년월일 입력하기</button>
     </div>
   </section>
@@ -113,10 +136,8 @@
     <div class="card res" id="compat-result" hidden></div>
     <div class="btns end" id="compat-actions" hidden>
       <button class="btn primary" id="compat-reply" type="button" hidden>결과를 보낸 분께 답장하기</button>
-      <button class="btn" id="compat-card" type="button">🖼 이미지 카드</button>
-      <button class="btn" id="compat-invite" type="button">다른 사람에게도 궁합 보내기</button>
-      <button class="btn" id="compat-mine" type="button">내 전체 리포트 보기</button>
-      <button class="btn ghost" id="compat-home" type="button">처음으로</button>
+      <button class="btn" id="compat-card" type="button">🖼 이미지 카드로 저장</button>
+      <button class="btn ghost" id="compat-mine" type="button">내 사주도 보러 가기</button>
     </div>
     <div class="card premium soonbox" id="compat-soon">
       <h3>더 깊은 궁합 풀이 <span class="soon">준비 중</span></h3>
@@ -168,7 +189,8 @@
 
   <!-- 1. 사주 입력 -->
   <section class="card" id="step-saju" aria-labelledby="h-saju">
-    <h2 id="h-saju"><span class="num">1</span><span id="saju-h-text">사주 입력</span></h2>
+    <h2 id="h-saju">내 정보 입력</h2>
+    <p class="muted">생년월일만 알아도 시작할 수 있어요. 시각을 모르면 아래에서 체크하세요.</p>
     <form id="saju-form" novalidate>
       <fieldset>
         <legend>달력</legend>
@@ -199,21 +221,22 @@
       </fieldset>
 
       <fieldset>
-        <legend>성별 <small id="gender-note">(대운 방향 계산에 쓰입니다)</small></legend>
+        <legend>성별 <small>(대운 방향 계산에 쓰입니다)</small></legend>
         <div class="seg">
           <label><input type="radio" name="gender" value="M" checked><span>남</span></label>
           <label><input type="radio" name="gender" value="F"><span>여</span></label>
         </div>
       </fieldset>
 
+      <label class="check"><input type="checkbox" id="save-profile"><span>다음에 바로 쓰도록 이 기기에 저장 <small>(선택 · 서버로 전송되지 않으며 언제든 삭제할 수 있어요)</small></span></label>
       <p class="err" id="saju-err" role="alert" hidden></p>
-      <button class="btn primary" id="saju-submit" type="submit">사주 계산하고 다음으로</button>
+      <button class="btn primary" id="saju-submit" type="submit">다음</button>
     </form>
   </section>
 
   <!-- 2. 관상 -->
   <section class="card" id="step-face" aria-labelledby="h-face" hidden>
-    <h2 id="h-face"><span class="num">2</span>관상 <small>(선택)</small></h2>
+    <h2 id="h-face">내 인상 보기 <small>(선택)</small></h2>
     <p class="muted">얼굴의 윤곽·눈·코·입 비율을 읽어 전통 관상의 관점으로 풀이합니다. 건강이나 감정 상태를 판단하지 않습니다.</p>
 
     <div class="notice" id="face-consent-box">
@@ -257,7 +280,7 @@
 
   <!-- 3. 마음 점검 -->
   <section class="card" id="step-well" aria-labelledby="h-well" hidden>
-    <h2 id="h-well"><span class="num">3</span>오늘의 마음·생활 점검 <small>(선택)</small></h2>
+    <h2 id="h-well">오늘의 마음·생활 점검 <small>(선택)</small></h2>
     <p class="muted">카메라가 아니라 <b>직접 답하는 자가 점검</b>입니다. 답변은 저장되지 않습니다.</p>
     <form id="well-form">
       <div class="q"><label for="q-sleep">지난밤 수면 시간</label>
@@ -287,10 +310,14 @@
       <button role="tab" aria-selected="false" data-tab="face">관상</button>
       <button role="tab" aria-selected="false" data-tab="combo">통합</button>
       <button role="tab" aria-selected="false" data-tab="well">생활 점검</button>
+      <button role="tab" aria-selected="false" data-tab="deep">깊이 보기</button>
     </div>
     <div class="card" id="tab-saju" role="tabpanel"></div>
 
-    <div class="card premium" id="deep-section">
+    <div class="card" id="tab-face" role="tabpanel" hidden></div>
+    <div class="card" id="tab-combo" role="tabpanel" hidden></div>
+    <div class="card" id="tab-well" role="tabpanel" hidden></div>
+    <div class="card premium" id="tab-deep" role="tabpanel" hidden>
       <h3>더 깊이 보고 싶다면</h3>
       <p class="muted">타고난 사주를 바탕으로 월별 운세, 사업·재물운, 부부·궁합, 맞춤 조언을 깊이 있게 풀었습니다. 각 항목을 누르면 상세 내용이 열립니다.</p>
       <div class="deep-list" id="deep-accordion"></div>
@@ -305,16 +332,11 @@
       </div>
     </div>
 
-    <div class="card" id="tab-face" role="tabpanel" hidden></div>
-    <div class="card" id="tab-combo" role="tabpanel" hidden></div>
-    <div class="card" id="tab-well" role="tabpanel" hidden></div>
 
     <div class="btns end">
-      <button class="btn" id="to-daily" type="button">🌅 오늘의 운세</button>
-      <button class="btn primary" id="share-open" type="button">💌 궁합 링크 보내기</button>
-      <button class="btn" id="saju-card" type="button">🖼 이미지 카드</button>
-      <button class="btn" id="print" type="button">인쇄·PDF 저장</button>
-      <button class="btn ghost" id="restart" type="button">처음부터 다시</button>
+      <button class="btn ghost" id="rep-export" type="button">이미지 카드·인쇄</button>
+      <button class="btn ghost" id="rep-back" type="button" hidden>이전</button>
+      <button class="btn primary" id="rep-next" type="button">다음</button>
     </div>
   </section>
 </main>
@@ -336,6 +358,6 @@
 <script src="js/daily.js"></script>
 <script src="js/reminder.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>

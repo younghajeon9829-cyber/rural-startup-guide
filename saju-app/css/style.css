@@ -237,3 +237,10 @@ body[data-mode=daily] .steps { visibility: hidden; }
 .remind h3 { margin-bottom: 6px; }
 .remind select { max-width: 220px; }
 a.btn { display: inline-block; text-decoration: none; }
+
+/* 시작 화면 로드맵 */
+.roadmap{list-style:none;counter-reset:rm;display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0;padding:0}
+.roadmap li{counter-increment:rm;font-size:.85rem;padding:.3rem .6rem;border:1px solid var(--line,#d9cfbd);border-radius:999px}
+.roadmap li::before{content:counter(rm) ". ";opacity:.6}
+.small-note{margin-top:.6rem}
+details.remind>summary{cursor:pointer;font-weight:700}
