@@ -195,3 +195,29 @@ input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 0; }
   body { background: #fff; color: #000; }
 }
 @media (prefers-reduced-motion: no-preference) { .card { animation: rise .35s ease both; } @keyframes rise { from { opacity: 0; transform: translateY(6px); } } }
+
+/* ===== 궁합 공유 ===== */
+body[data-mode=invite] .steps { visibility: hidden; }
+.duo { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0; text-align: center; }
+.duo > div { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; min-width: 0; }
+.duo.one { justify-content: flex-start; }
+.duo.one > div { flex: 0 1 220px; }
+.duo small { display: block; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.duo b { font-family: "Noto Serif KR", "Nanum Myeongjo", serif; font-size: 1.15rem; }
+.duo .x { flex: none; color: var(--accent); font-weight: 700; background: none; border: 0; padding: 0; }
+.rel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 8px; }
+.rel-btn { appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; padding: 14px 8px; border-radius: 10px; cursor: pointer; }
+.rel-btn[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.score { text-align: center; margin: 6px 0 2px; }
+.score .big { font-family: "Noto Serif KR", serif; font-size: 3.4rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.score .u { color: var(--muted); margin-left: 4px; }
+.res .center { text-align: center; }
+.soonbox { margin-top: 14px; }
+dialog { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(20, 14, 6, .55); }
+dialog label { margin-top: 12px; }
+dialog input[type=text] { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.notice h4 { margin: 0 0 4px; font-size: .95rem; }
+.sd-contents { font-family: "Noto Serif KR", serif; font-size: 1.05rem; margin: 2px 0 8px; overflow-wrap: anywhere; }
+#sd-out { margin-top: 12px; }
+#sd-link { font-size: .78rem; }

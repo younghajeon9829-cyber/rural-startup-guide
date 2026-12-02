@@ -310,5 +310,5 @@
     };
   }
 
-  return { sajuReport, faceReport, combinedReport, wellnessReport, deepReport, ELEMENT_INFO, FACE, GROUP };
+  return { sajuReport, faceReport, combinedReport, wellnessReport, deepReport, ELEMENT_INFO, FACE, GROUP, DAY_MASTER };
 });

@@ -6,10 +6,10 @@
 <title>전영하 선생의 웰니스 사주관상</title>
 <meta name="description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="마음과 인상을 읽는 웰니스 사주관상">
+<meta property="og:title" content="전영하 선생의 웰니스 사주관상">
 <meta property="og:description" content="생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 해석을 보고, 오늘의 생활 리듬을 점검하는 문화·웰빙 콘텐츠 서비스입니다.">
 <meta name="theme-color" content="#f6f0e4">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 
@@ -34,9 +34,87 @@
     <p class="lead">생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 이야기를 풀고, 오늘의 컨디션을 스스로 점검합니다. 재미와 자기 이해를 위한 콘텐츠이며 의학적 진단이 아닙니다.</p>
   </section>
 
+  <p class="alert" id="link-alert" role="alert" hidden>공유 링크가 올바르지 않거나 손상되었어요. 보낸 분께 링크를 다시 요청해 주세요. 아래에서 내 사주를 바로 볼 수도 있습니다.</p>
+
+
+  <!-- 궁합 초대 안내 (링크로 들어온 사람) -->
+  <section class="card" id="step-invite" aria-labelledby="h-invite" hidden>
+    <p class="eyebrow">궁합 초대</p>
+    <h2 id="h-invite"><span id="inv-title"></span></h2>
+    <p>내 생년월일만 입력하면 두 사람의 관계 매칭도를 볼 수 있어요. 1분이면 됩니다.</p>
+    <div class="duo one" id="inv-who"></div>
+    <div class="notice">
+      <ul>
+        <li>내가 입력한 정보는 서버에 저장되지 않고 <b>이 기기에서만 계산</b>됩니다. 보낸 분에게 자동으로 전달되지도 않습니다.</li>
+        <li>원하지 않으면 이 창을 그냥 닫으세요. 아무것도 남지 않습니다.</li>
+        <li>원치 않는 링크를 반복해서 받는다면 사용 중인 메신저에서 차단·신고할 수 있어요.</li>
+      </ul>
+    </div>
+    <div class="btns end">
+      <button class="btn ghost" id="inv-skip" type="button">나만의 사주 보기</button>
+      <button class="btn primary" id="inv-start" type="button">내 생년월일 입력하기</button>
+    </div>
+  </section>
+
+  <!-- 궁합 결과 -->
+  <section id="step-compat" aria-labelledby="h-compat" hidden>
+    <h2 id="h-compat" class="res-title">관계 매칭도</h2>
+    <div class="card" id="compat-pick">
+      <h3>두 사람의 관계를 골라 주세요</h3>
+      <div class="rel-grid" id="rel-grid" role="group" aria-label="관계 유형">
+        <button type="button" class="rel-btn" data-rel="friend">친구</button>
+        <button type="button" class="rel-btn" data-rel="work">동료·동업</button>
+        <button type="button" class="rel-btn" data-rel="family">가족</button>
+        <button type="button" class="rel-btn" data-rel="lover">연인</button>
+      </div>
+      <p class="muted">어떤 관계로 볼지는 결과를 보는 사람이 직접 정합니다.</p>
+    </div>
+    <div class="card res" id="compat-result" hidden></div>
+    <div class="btns end" id="compat-actions" hidden>
+      <button class="btn primary" id="compat-reply" type="button" hidden>결과를 보낸 분께 답장하기</button>
+      <button class="btn" id="compat-invite" type="button">다른 사람에게도 궁합 보내기</button>
+      <button class="btn" id="compat-mine" type="button">내 전체 리포트 보기</button>
+      <button class="btn ghost" id="compat-home" type="button">처음으로</button>
+    </div>
+    <div class="card premium soonbox" id="compat-soon">
+      <h3>더 깊은 궁합 풀이 <span class="soon">준비 중</span></h3>
+      <p class="muted">갈등 상황별 소통법, 함께 일할 때·가까이 지낼 때 조언, 올해 두 사람의 흐름은 준비 중입니다.</p>
+    </div>
+  </section>
+
+  <!-- 궁합 링크 보내기 (동의 확인) -->
+  <dialog id="share-dialog" aria-labelledby="sd-title">
+    <h3 id="sd-title">궁합 링크 보내기</h3>
+    <p id="sd-lead" class="muted"></p>
+    <div class="notice">
+      <h4>링크에 담기는 것</h4>
+      <p class="sd-contents" id="sd-contents"></p>
+      <ul>
+        <li>생년월일·성별·얼굴 사진은 담기지 않습니다.</li>
+        <li>링크를 가진 사람은 누구나 위 글자를 알 수 있어요. 단체 대화방 말고 <b>1:1</b>로 보내 주세요.</li>
+        <li id="sd-warn" hidden>상대가 원하지 않으면 보내지 마세요. 한번 보낸 링크는 취소할 수 없습니다.</li>
+      </ul>
+    </div>
+    <label for="sd-nick">링크에 표시할 별명 <small>(실명 대신 별명, 10자 이내)</small></label>
+    <input id="sd-nick" type="text" maxlength="10" autocomplete="off" placeholder="예: 영하">
+    <label class="check"><input type="checkbox" id="sd-ok"><span>위 내용을 확인했고, 내 사주 글자가 담긴 링크를 직접 보내는 데 동의합니다.</span></label>
+    <div id="sd-out" hidden>
+      <input id="sd-link" type="text" readonly aria-label="공유 링크">
+      <div class="btns">
+        <button class="btn primary" id="sd-share" type="button">보내기</button>
+        <button class="btn" id="sd-copy" type="button">링크 복사</button>
+      </div>
+      <p class="status" id="sd-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="btns end">
+      <button class="btn ghost" id="sd-close" type="button">닫기</button>
+      <button class="btn primary" id="sd-make" type="button" disabled>링크 만들기</button>
+    </div>
+  </dialog>
+
   <!-- 1. 사주 입력 -->
   <section class="card" id="step-saju" aria-labelledby="h-saju">
-    <h2 id="h-saju"><span class="num">1</span>사주 입력</h2>
+    <h2 id="h-saju"><span class="num">1</span><span id="saju-h-text">사주 입력</span></h2>
     <form id="saju-form" novalidate>
       <fieldset>
         <legend>달력</legend>
@@ -67,7 +145,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>성별 <small>(대운 방향 계산에 쓰입니다)</small></legend>
+        <legend>성별 <small id="gender-note">(대운 방향 계산에 쓰입니다)</small></legend>
         <div class="seg">
           <label><input type="radio" name="gender" value="M" checked><span>남</span></label>
           <label><input type="radio" name="gender" value="F"><span>여</span></label>
@@ -75,7 +153,7 @@
       </fieldset>
 
       <p class="err" id="saju-err" role="alert" hidden></p>
-      <button class="btn primary" type="submit">사주 계산하고 다음으로</button>
+      <button class="btn primary" id="saju-submit" type="submit">사주 계산하고 다음으로</button>
     </form>
   </section>
 
@@ -178,6 +256,7 @@
     <div class="card" id="tab-well" role="tabpanel" hidden></div>
 
     <div class="btns end">
+      <button class="btn primary" id="share-open" type="button">💌 궁합 링크 보내기</button>
       <button class="btn" id="print" type="button">인쇄·PDF 저장</button>
       <button class="btn ghost" id="restart" type="button">처음부터 다시</button>
     </div>
@@ -188,13 +267,16 @@
   <div class="wrap">
     <p><b>이용 안내</b> 이 서비스는 문화·오락과 자기 이해를 위한 콘텐츠입니다. 사주·관상 풀이는 과학적으로 검증된 예측이 아니며, 중요한 결정의 근거로 삼지 마세요.</p>
     <p><b>개인정보</b> 입력한 생년월일과 얼굴 사진은 서버로 전송·저장되지 않고 이 브라우저 안에서만 처리됩니다. 쿠키·브라우저 저장소도 사용하지 않습니다.</p>
+    <p><b>궁합 공유</b> 궁합 링크에는 보내는 사람이 동의한 사주 글자와 별명만 담기며, 링크 주소의 해시(#) 뒤에 들어 있어 서버로 전송되지 않습니다. 받은 사람이 입력한 정보는 상대에게 자동 전달되지 않습니다. 만 14세 미만은 이용하지 말아 주세요.</p>
     <p><b>사이트 운영 관리자</b><br><b>전영하 선생의 웰니스사주관상연구소 연락처 010-6524-7979</b></p>
   </div>
 </footer>
 
 <script src="js/saju.js"></script>
-<script src="js/interpret.js?v=2"></script>
+<script src="js/interpret.js?v=3"></script>
+<script src="js/compat.js"></script>
+<script src="js/share.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

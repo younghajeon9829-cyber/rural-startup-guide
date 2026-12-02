@@ -2,19 +2,19 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const S = window.Saju, I = window.Interpret, F = window.Face;
+  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share;
 
-  const state = { saju: null, face: null, well: null };
-  const sections = { saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result') };
+  const state = { saju: null, face: null, well: null, mode: 'normal', invite: null, rel: null };
+  const sections = { saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat') };
   const order = ['saju', 'face', 'well', 'result'];
 
   function go(step) {
-    $('#hero').hidden = step !== 'saju';
-    order.forEach((k) => (sections[k].hidden = k !== step));
+    $('#hero').hidden = step !== 'saju' || state.mode === 'invite';
+    Object.keys(sections).forEach((k) => (sections[k].hidden = k !== step));
     const at = order.indexOf(step);
     $$('.steps li').forEach((li, i) => {
       li.classList.toggle('on', i === at);
-      li.classList.toggle('done', i < at);
+      li.classList.toggle('done', at >= 0 && i < at);
     });
     if (step !== 'face') {
       clearCountdown();
@@ -67,7 +67,8 @@
     } catch (ex) {
       return fail(ex.message);
     }
-    go('face');
+    if (state.mode === 'invite' && state.invite) showCompat();
+    else go('face');
   });
 
   /* ===== 2. 관상 ===== */
@@ -406,6 +407,7 @@
   $('#print').addEventListener('click', () => window.print());
   $('#restart').addEventListener('click', () => {
     state.saju = state.face = state.well = null;
+    setMode('normal');
     F.clearCanvas(work);
     $('#face-done').hidden = true;
     $('#face-next').hidden = true;
@@ -413,6 +415,150 @@
     status('');
     go('saju');
   });
+
+  /* ===== 5. 궁합 공유 ===== */
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const dmImg = (p) => I.DAY_MASTER[p.day.stem].img;
+  const clearHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ } };
+
+  function setMode(m) {
+    state.mode = m;
+    if (m === 'normal') { state.invite = null; state.rel = null; clearHash(); }
+    document.body.dataset.mode = m;
+    const inv = m === 'invite';
+    $('#saju-h-text').textContent = inv ? '내 생년월일 입력' : '사주 입력';
+    $('#saju-submit').textContent = inv ? '궁합 보기' : '사주 계산하고 다음으로';
+    $('#gender-note').textContent = inv ? '(궁합에는 쓰이지 않아요. 내 전체 리포트의 대운 계산에만 쓰입니다)' : '(대운 방향 계산에 쓰입니다)';
+  }
+
+  function chosenPair() {
+    // 초대 링크: 보낸 사람 = from, 나 = state.saju / 답장 링크: 보낸 사람(답장한 사람) = from, 나 = to
+    const inv = state.invite;
+    if (inv.type === 'reply') return { me: { nick: '나', pillars: inv.to.pillars }, other: inv.from };
+    return { me: { nick: '나', pillars: state.saju.pillars }, other: inv.from };
+  }
+
+  function showCompat() {
+    const reply = state.invite.type === 'reply';
+    $('#compat-reply').hidden = reply;
+    $('#compat-mine').textContent = reply ? '내 사주도 보기' : '내 전체 리포트 보기';
+    $('#compat-pick').hidden = reply;
+    $('#h-compat').textContent = reply ? `${state.invite.from.nick} 님의 답장 · 관계 매칭도` : '관계 매칭도';
+    state.rel = reply ? state.invite.rel : null;
+    $$('#rel-grid .rel-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    $('#compat-result').hidden = true;
+    $('#compat-actions').hidden = true;
+    if (reply) renderCompat();
+    go('compat');
+  }
+
+  function renderCompat() {
+    const { me, other } = chosenPair();
+    const res = C.compat({ pillars: me.pillars }, { pillars: other.pillars });
+    const n = C.narrate(res, state.rel);
+    const el = $('#compat-result');
+    el.innerHTML = `
+      <div class="duo"><div><small>나</small><b>${esc(dmImg(me.pillars))}</b></div><span class="x">×</span><div><small>${esc(other.nick)}</small><b>${esc(dmImg(other.pillars))}</b></div></div>
+      <div class="score"><span class="big">${res.total}</span><span class="u">점</span></div>
+      <h3 class="center">${esc(n.relName)} · ${esc(n.label)}</h3>
+      <p>${esc(n.summary)}</p>
+      ${res.axes.map((a) => `<div class="bar"><span>${a.name}</span><div class="track"><div class="fill" style="width:${a.score}%"></div></div><span class="n">${a.score}</span></div>`).join('')}
+      <h3>잘 맞는 점</h3>${n.good.map((t) => `<p>${esc(t)}</p>`).join('')}
+      <h3>조율하면 좋은 점</h3>${n.care.map((t) => `<p>${esc(t)}</p>`).join('')}
+      <h3>이렇게 해 보세요</h3><p>${esc(n.tip)}</p>
+      <p class="disc">전통 명리의 합·충·오행 관계를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 점수는 관계의 좋고 나쁨이나 미래를 판단하지 않으며, 대화의 소재로 가볍게 활용해 주세요.</p>`;
+    el.hidden = false;
+    $('#compat-actions').hidden = false;
+  }
+
+  $('#rel-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('.rel-btn');
+    if (!b) return;
+    state.rel = b.dataset.rel;
+    $$('#rel-grid .rel-btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderCompat();
+    $('#compat-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('#inv-start').addEventListener('click', () => { setModeKeep('invite'); go('saju'); });
+  $('#inv-skip').addEventListener('click', () => { setMode('normal'); go('saju'); });
+  $('#compat-mine').addEventListener('click', () => {
+    if (state.invite.type === 'reply') { setMode('normal'); go('saju'); return; }
+    setMode('normal'); // 링크 정보는 비우고 이미 계산된 내 사주로 이어감
+    go('face');
+  });
+  $('#compat-home').addEventListener('click', () => { state.saju = null; setMode('normal'); go('saju'); });
+  function setModeKeep(m) { const keep = state.invite; setMode(m); state.invite = keep; }
+
+  /* --- 공유 링크 만들기(동의 확인) --- */
+  const dlg = $('#share-dialog');
+  let shareKind = 'invite';
+  const pillarText = (p) => ['year', 'month', 'day', 'hour'].map((k, i) => ['연주', '월주', '일주', '시주'][i] + ' ' + (p[k] ? S.STEMS_H[p[k].stem] + S.BRANCHES_H[p[k].branch] : '미상')).join(' · ');
+
+  function openShare(kind) {
+    shareKind = kind;
+    const me = kind === 'reply' ? { pillars: state.saju.pillars } : state.saju;
+    $('#sd-lead').textContent = kind === 'reply'
+      ? `${state.invite.from.nick} 님이 보낸 궁합에 대한 내 답장 링크를 만듭니다. 이 링크를 열면 ${state.invite.from.nick} 님도 같은 결과를 볼 수 있어요.`
+      : '이 링크를 받은 사람이 자기 생년월일을 입력하면 나와의 궁합을 볼 수 있어요.';
+    $('#sd-contents').textContent = pillarText(me.pillars);
+    $('#sd-warn').hidden = kind !== 'reply';
+    $('#sd-ok').checked = false;
+    $('#sd-make').disabled = true;
+    $('#sd-out').hidden = true;
+    $('#sd-status').textContent = '';
+    $('#sd-nick').value = '';
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  $('#sd-ok').addEventListener('change', (e) => ($('#sd-make').disabled = !e.target.checked));
+  $('#sd-close').addEventListener('click', () => (dlg.close ? dlg.close() : dlg.removeAttribute('open')));
+  $('#sd-make').addEventListener('click', () => {
+    const nick = Sh.cleanNick($('#sd-nick').value);
+    const hash = shareKind === 'reply'
+      ? Sh.makeReply(state.rel, { nick, pillars: state.saju.pillars }, state.invite.from)
+      : Sh.makeInvite(nick, state.saju);
+    $('#sd-link').value = location.origin + location.pathname + hash;
+    $('#sd-out').hidden = false;
+    $('#sd-share').hidden = !navigator.share;
+    $('#sd-make').disabled = true;
+  });
+  $('#sd-share').addEventListener('click', async () => {
+    try {
+      await navigator.share({ title: '전영하 선생의 웰니스 사주관상', text: shareKind === 'reply' ? '궁합 결과를 보내요.' : '우리 궁합 한번 볼래요?', url: $('#sd-link').value });
+    } catch (e) { /* 사용자가 취소 */ }
+  });
+  $('#sd-copy').addEventListener('click', async () => {
+    const inp = $('#sd-link');
+    try { await navigator.clipboard.writeText(inp.value); }
+    catch (e) { inp.select(); document.execCommand('copy'); }
+    $('#sd-status').textContent = '링크를 복사했어요. 1:1 대화로 보내 주세요.';
+    $('#sd-status').className = 'status good';
+  });
+
+  $('#share-open').addEventListener('click', () => openShare('invite'));
+  $('#compat-invite').addEventListener('click', () => {
+    if (!state.saju || state.invite.type === 'reply') { alert('먼저 내 사주를 계산해 주세요.'); setMode('normal'); go('saju'); return; }
+    openShare('invite');
+  });
+  $('#compat-reply').addEventListener('click', () => {
+    if (!state.rel) { alert('먼저 두 사람의 관계를 골라 주세요.'); return; }
+    openShare('reply');
+  });
+
+  /* --- 링크로 들어왔을 때 --- */
+  (function boot() {
+    const parsed = Sh.parse(location.hash);
+    if (!parsed) { setMode('normal'); return; }
+    if (parsed.error) { setMode('normal'); $('#link-alert').hidden = false; clearHash(); return; }
+    state.invite = parsed;
+    document.body.dataset.mode = 'invite';
+    state.mode = 'invite';
+    if (parsed.type === 'reply') { showCompat(); return; }
+    $('#inv-title').textContent = `${parsed.from.nick} 님이 궁합을 보내왔어요`;
+    $('#inv-who').innerHTML = `<div><small>${esc(parsed.from.nick)}</small><b>${esc(dmImg(parsed.from.pillars))}</b></div>`;
+    go('invite');
+  })();
+  window.addEventListener('hashchange', () => location.reload());
 
   // 페이지를 떠나면 카메라 정리
   window.addEventListener('pagehide', () => F.stopCamera(video));
