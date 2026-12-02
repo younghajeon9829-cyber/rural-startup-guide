@@ -536,8 +536,16 @@
     $('#sd-out').hidden = false;
     $('#sd-share').hidden = !navigator.share;
     $('#sd-make').hidden = true;
+    // 공유 창이 없는 환경(카톡 인앱 브라우저 등)에서도 쓸 수 있는 보내기 수단
+    const msg = (shareKind === 'reply' ? '궁합 결과를 보내요. ' : '우리 궁합 한번 볼래요? ') + $('#sd-link').value;
+    const sms = $('#sd-sms');
+    sms.href = 'sms:?&body=' + encodeURIComponent(msg);
+    sms.hidden = !!navigator.share;
+    const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
+    $('#sd-kakao').hidden = !inKakao;
+    $('#sd-ext').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname);
     const st = $('#sd-status');
-    st.textContent = navigator.share ? '“보내기”로 카톡·문자 등을 고르거나, “링크 복사” 후 1:1 대화창에 붙여넣으세요.' : '“링크 복사”를 누른 뒤 카톡·문자 1:1 대화창에 붙여넣어 보내 주세요.';
+    st.textContent = navigator.share ? '“보내기”로 카톡·문자 등을 고르거나, “링크 복사” 후 1:1 대화창에 붙여넣으세요.' : '“문자로 바로 보내기”를 누르거나, “링크 복사” 후 카톡·문자 1:1 대화창에 붙여넣어 보내 주세요.';
     st.className = 'status';
     $('#share-done').hidden = false;
   });
