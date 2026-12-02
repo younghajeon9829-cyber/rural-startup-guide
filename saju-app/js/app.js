@@ -16,7 +16,7 @@
       li.classList.toggle('on', i === at);
       li.classList.toggle('done', i < at);
     });
-    if (step !== 'face') F.stopCamera($('#video'));
+    clearCountdown(); if (step !== 'face') F.stopCamera($('#video'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -64,7 +64,7 @@
     go('face');
   });
 
-  /* ===== 2. 관상 ===== */
+  /* ===== 2. 관상 ===== */ let countdownTimer = null; function clearCountdown() { if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } const el = $('#cam-countdown'); if (el) { el.hidden = true; el.innerHTML = ''; } } function startCountdown(onDone) { clearCountdown(); const el = $('#cam-countdown'); if (!el) return onDone && onDone(); let remain = 5; el.hidden = false; const render = () => { el.innerHTML = `<span class="cnt-num">${remain}</span><span class="cnt-msg">화면 중앙을 바라봐 주세요</span>`; }; render(); countdownTimer = setInterval(() => { remain -= 1; if (remain <= 0) { clearCountdown(); if (onDone) onDone(); } else { render(); } }, 1000); }
   const video = $('#video'), work = $('#work');
   const status = (msg, cls) => { const el = $('#face-status'); el.textContent = msg; el.className = 'status ' + (cls || ''); };
 
@@ -81,7 +81,7 @@
       await F.startCamera(video);
       $('#camera').hidden = false;
       $('#face-tips').hidden = false;
-      $('#cam-shot').hidden = false;
+      $('#cam-shot').hidden = false; startCountdown(() => { if (!$('#camera').hidden && $('#video').srcObject) takeShot(); });
       $('#cam-start').hidden = true;
       status('얼굴을 동그란 안내선 안에 맞추고 촬영하세요.');
     } catch (ex) {
