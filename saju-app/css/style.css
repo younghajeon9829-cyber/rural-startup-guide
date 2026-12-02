@@ -99,7 +99,11 @@ form > .btn.primary { width: 100%; }
 .notice li { margin-bottom: 4px; }
 .camera { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 4/3; margin-top: 12px; }
 .camera video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
-.guide { position: absolute; inset: 8% 28%; border: 2px dashed rgba(255,255,255,.7); border-radius: 50%; pointer-events: none; } .countdown { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,.22); color: #fff; text-align: center; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.6); } .countdown[hidden] { display: none; } .countdown .cnt-num { font-size: 4.5rem; font-weight: 800; line-height: 1; } .countdown .cnt-msg { font-size: .98rem; margin-top: 10px; background: rgba(0,0,0,.45); padding: 5px 12px; border-radius: 99px; }
+.guide { position: absolute; inset: 8% 28%; border: 2px dashed rgba(255,255,255,.7); border-radius: 50%; pointer-events: none; }
+.countdown { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,.22); color: #fff; text-align: center; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.countdown[hidden] { display: none; }
+.countdown .cnt-num { font-size: 4.5rem; font-weight: 800; line-height: 1; }
+.countdown .cnt-msg { font-size: .98rem; margin-top: 10px; background: rgba(0,0,0,.45); padding: 5px 12px; border-radius: 99px; }
 .tips { font-size: .9rem; color: var(--muted); margin-top: 10px; }
 .status { min-height: 1.6em; margin-top: 10px; font-size: .92rem; }
 .status.bad { color: var(--accent); }
@@ -155,6 +159,27 @@ input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 0; }
 .disc { font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 18px; padding-top: 10px; }
 
 .premium { background: var(--soft); }
+.deep-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 16px; }
+.deep-item { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.deep-item summary { font-size: .95rem; color: var(--ink); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+.deep-item summary::-webkit-details-marker { display: none; }
+.deep-item summary::after { content: '▾'; font-size: 1.1rem; color: var(--accent); transition: transform .2s ease; margin-left: 8px; }
+.deep-item[open] summary::after { transform: rotate(180deg); }
+.deep-item summary b { display: block; font-size: .98rem; }
+.deep-sub { font-size: .82rem; color: var(--muted); font-weight: normal; display: block; margin-top: 3px; }
+.deep-body { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: .9rem; line-height: 1.6; }
+.deep-body h4 { font-size: .92rem; margin: 10px 0 4px; color: var(--accent); font-weight: 700; }
+.deep-body h4:first-child { margin-top: 0; }
+.deep-body p { margin: 0 0 8px; color: var(--ink); }
+.deep-actions { margin: 0; padding-left: 18px; }
+.deep-actions li { margin-bottom: 8px; }
+
+.mentor-box { background: var(--paper); border: 1.5px solid var(--accent); border-radius: 12px; padding: 16px; margin-top: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
+.mentor-box h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); font-weight: 700; }
+.mentor-box p { margin: 0 0 12px; font-size: .88rem; color: var(--ink); line-height: 1.5; }
+.mentor-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.small { padding: 8px 14px; font-size: .85rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+
 .soon { font-size: .72rem; background: var(--ink); color: var(--bg); padding: 2px 8px; border-radius: 99px; vertical-align: middle; margin-left: 6px; }
 .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pgrid div { background: var(--paper); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; }
