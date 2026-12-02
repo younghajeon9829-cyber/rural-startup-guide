@@ -49,7 +49,7 @@ small { color: var(--muted); font-weight: 400; }
 .steps li { padding: 3px 8px; border-radius: 99px; color: var(--muted); }
 .steps li.on { background: var(--ink); color: var(--bg); }
 .steps li.done { color: var(--ok); }
-@media (max-width: 480px) { .brand span:last-child { display: none; } .steps { margin-left: auto; } }
+@media (max-width: 560px) { .top-in { flex-wrap: wrap; } .brand { font-size: .95rem; } .steps { width: 100%; justify-content: space-between; } }
 
 /* hero */
 .hero { padding: 36px 0 20px; }
