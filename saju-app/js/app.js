@@ -7,17 +7,9 @@
 
   const state = { saju: null, face: null, well: null, after: 'wizard', invite: null, rel: null, input: null, reportShown: false };
   const sections = { start: $('#s-start'), share: $('#s-share'), saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat'), daily: $('#step-daily') };
-  const order = ['saju', 'face', 'well', 'result', 'share', 'daily'];
 
   function go(step) {
     Object.keys(sections).forEach((k) => (sections[k].hidden = k !== step));
-    const at = order.indexOf(step);
-    // 단계 표시줄은 처음부터 끝까지 따라가는 기본 흐름에서만 보인다(알림·궁합 초대로 들어온 경우는 숨김)
-    $('.steps').hidden = !(at >= 0 && state.after === 'wizard');
-    $$('.steps li').forEach((li, i) => {
-      li.classList.toggle('on', i === at);
-      li.classList.toggle('done', at >= 0 && i < at);
-    });
     if (step !== 'face') {
       clearCountdown();
       F.stopCamera($('#video'));
