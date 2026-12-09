@@ -1,8 +1,26 @@
 {
   "primary_to_open": [
-    {"name": "지방자치단체 인터넷원서접수센터 공지사항", "url": "https://local.gosi.go.kr", "use": "시험 계획·일정·접수기간·공고문", "accessed": false},
-    {"name": "국가법령정보센터", "url": "https://www.law.go.kr", "use": "지방공무원법, 지방공무원 임용령 (응시자격·거주요건·직렬)", "accessed": false},
-    {"name": "각 시·도 인사 담당 누리집 공고", "url": null, "use": "시·도별 선발인원, 거주요건, 직렬", "accessed": false}
+    {
+      "name": "지방자치단체 인터넷원서접수센터 공지사항",
+      "url": "https://local.gosi.go.kr",
+      "use": "시험 계획·일정·접수기간·공고문",
+      "accessed": false,
+      "access_status": "2026-12-09 재시도에도 연결 재설정(차단)"
+    },
+    {
+      "name": "국가법령정보센터",
+      "url": "https://www.law.go.kr",
+      "use": "지방공무원법, 지방공무원 임용령 (응시자격·거주요건·직렬)",
+      "accessed": false,
+      "access_status": "2026-12-09 접속 성공(HTTP 200). 다만 조문 본문이 스크립트로 불러와져 단순 요청으로는 본문을 받지 못함",
+      "confirmed": "지방공무원 임용령 [시행 2026.12.3.] [대통령령 제36898호, 2026.12.1., 일부개정] (law.go.kr 페이지 제목에서 확인)"
+    },
+    {
+      "name": "각 시·도 인사 담당 누리집 공고",
+      "url": null,
+      "use": "시·도별 선발인원, 거주요건, 직렬",
+      "accessed": false
+    }
   ],
-  "note": "이 세션의 네트워크 정책이 위 사이트 접속을 막아 직접 확인하지 못했다 (2026-12-09)"
+  "note": "local.gosi.go.kr은 아직 접속 불가. law.go.kr은 접속되나 본문 수집 방법(브라우저 렌더링 또는 공식 API)이 필요하다 (2026-12-09)"
 }
