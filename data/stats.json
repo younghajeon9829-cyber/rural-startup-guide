@@ -1,0 +1,14 @@
+{
+  "_meta": {"note": "언론 보도(2차 자료) 수치. 시·도별 전체 표는 확보하지 못함. 행안부 보도자료와 시·도 공고로 대체 필요", "as_of": "2026-12-09"},
+  "national": [
+    {"year": 2026, "quota": 23390, "applicants": 141546, "ratio": 6.1, "note": "최근 5년 내 최저로 보도", "source": "https://www.news1.kr/amp/local/moi/6199597", "source_type": "secondary", "verified": false},
+    {"year": 2024, "quota": null, "applicants": null, "ratio": 10.4, "source": "https://www.hankyung.com/article/202606171625Y", "source_type": "secondary", "verified": false},
+    {"year": 2023, "quota": null, "applicants": null, "ratio": 10.7, "source": "https://www.hankyung.com/article/202606171625Y", "source_type": "secondary", "verified": false},
+    {"year": 2022, "quota": null, "applicants": null, "ratio": 9.1, "source": "https://www.hankyung.com/article/202606171625Y", "source_type": "secondary", "verified": false}
+  ],
+  "by_region": [
+    {"year": 2026, "region_id": "sejong", "quota": null, "applicants": null, "ratio": 12.5, "note": "최고로 보도", "source": "https://www.news1.kr/amp/local/moi/6199597", "source_type": "secondary", "verified": false},
+    {"year": 2026, "region_id": "chungbuk", "quota": null, "applicants": null, "ratio": 4.3, "note": "최저로 보도", "source": "https://www.news1.kr/amp/local/moi/6199597", "source_type": "secondary", "verified": false}
+  ],
+  "todo": ["17개 시·도 선발예정인원·지원인원·경쟁률 전체 표", "직렬별 수치", "2025년 수치(검색 결과에서 미확인)"]
+}

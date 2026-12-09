@@ -1,0 +1,8 @@
+{
+  "_meta": {"note": "거주지 제한은 시·도마다 다르고 해마다 바뀔 수 있다. 법령 문언과 각 시·도 공고로 확인 전이므로 값은 모두 미확인이다", "as_of": "2026-12-09"},
+  "legal_basis": {"status": "unverified", "candidates": ["지방공무원법 제25조", "지방공무원법 제35조", "지방공무원 임용령 제65조"], "source": "https://www.law.go.kr", "source_type": "primary", "verified": false},
+  "findings_secondary": [
+    {"text": "대구시가 거주지 제한을 폐지했다가 다시 적용했다는 보도가 있어 현재 적용 여부가 엇갈림. 대구시 공고 확인 필요", "source": "https://kbmaeil.com/article/20260914500335", "source_type": "secondary", "verified": false}
+  ],
+  "by_region": []
+}

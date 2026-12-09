@@ -1,0 +1,15 @@
+{
+  "_meta": {"note": "직렬 목록은 일반적으로 알려진 구분이며 공식 자료로 확인 전이다. 지방공무원 임용령과 시·도 공고로 교차 확인 필요", "as_of": "2026-12-09", "verified": false},
+  "jobs": [
+    {"id": "admin-general", "group": "행정", "name": "일반행정", "verified": false, "source": null},
+    {"id": "admin-tax", "group": "행정", "name": "세무", "verified": false, "source": null},
+    {"id": "admin-welfare", "group": "행정", "name": "사회복지", "verified": false, "source": null},
+    {"id": "admin-edu", "group": "행정", "name": "교육행정", "verified": false, "source": null},
+    {"id": "tech-computer", "group": "기술", "name": "전산", "verified": false, "source": null},
+    {"id": "tech-facility", "group": "기술", "name": "시설(토목·건축 등)", "verified": false, "source": null},
+    {"id": "tech-agri", "group": "기술", "name": "농업", "verified": false, "source": null},
+    {"id": "tech-forest", "group": "기술", "name": "임업", "verified": false, "source": null},
+    {"id": "health-public", "group": "보건", "name": "보건", "verified": false, "source": null},
+    {"id": "health-nurse", "group": "보건", "name": "간호", "verified": false, "source": null}
+  ]
+}

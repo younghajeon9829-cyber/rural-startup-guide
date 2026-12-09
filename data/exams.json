@@ -1,0 +1,28 @@
+{
+  "_meta": {"note": "일정은 언론 보도·검색 결과 기반(2차 자료). 공식 공고로 확인 전", "as_of": "2026-12-09"},
+  "exams": [
+    {
+      "id": "2026-local-9-written",
+      "year": 2026,
+      "name": "2026년 지방공무원 9급 공채 등 필기시험",
+      "scope": "17개 시·도 동시 실시",
+      "written_date": "2026-06-20",
+      "result_announcement": "2026-07-09 ~ 2026-07-23 (시·도별 상이)",
+      "source": "https://dazabi.com/insurance_magazine/article.php?id=26956",
+      "source_type": "secondary",
+      "verified": false
+    },
+    {
+      "id": "2027-local-plan",
+      "year": 2027,
+      "name": "2027년도 지방공무원 공개경쟁 임용시험 계획",
+      "scope": null,
+      "written_date": null,
+      "result_announcement": null,
+      "source": "https://local.gosi.go.kr",
+      "source_type": "primary",
+      "verified": false,
+      "todo": "2026년도 계획은 2025-11-17 공지(검색 결과 기준)였으므로 2027년도 계획 공지가 이미 게시됐는지 확인"
+    }
+  ]
+}
