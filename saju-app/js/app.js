@@ -249,7 +249,7 @@
     const bars = r.elementCounts.map((c, i) => `<div class="bar"><span class="e${i}">${S.ELEMENTS[i]}(${S.ELEMENTS_H[i]})</span><div class="track"><div class="fill" style="width:${pct(c, total)}%;background:${I.ELEMENT_INFO[i].color}"></div></div><span class="n">${c}</span></div>`).join('');
     const inp = r.input;
     const dateTxt = `${inp.y}년 ${inp.m}월 ${inp.d}일` + (inp.hasTime ? ` ${String(inp.hour).padStart(2, '0')}:${String(inp.minute).padStart(2, '0')}` : ' (시각 미상)');
-    const conv = inp.converted ? `<p class="muted">입력한 음력을 양력 <b>${dateTxt}</b>로 변환해 계산했습니다.</p>` : '';
+    const conv = inp.converted ? `<p class="muted">입력한 음력을 양력 <b>${dateTxt}</b>로 변환해 계산했습니다.</p>${inp.converted.uncertain ? '<p class="alert">이 달의 초하루가 자정 무렵(삭 시각 ±3분)이라 양력 날짜가 하루 다를 수 있어요. 만세력 앱으로 한 번 더 확인해 보세요.</p>' : ''}` : '';
     const luckList = r.luck.list.slice(0, 8).map((l) => {
       const now = r.luck.current === l;
       return `<div class="${now ? 'now' : ''}"><b class="e${S.stemElement(l.pillar.stem)}">${l.pillar.name}</b>${Math.floor(l.age)}세~${now ? '<br>현재' : ''}</div>`;

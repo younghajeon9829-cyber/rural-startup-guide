@@ -54,5 +54,20 @@ assert.strictEqual(r.elementCounts.reduce((a, b) => a + b, 0), 8);
 r = calc({ y: 1975, m: 8, d: 20, hour: null });
 assert.strictEqual(r.elementCounts.reduce((a, b) => a + b, 0), 6);
 
+// 9) 음력→양력: 한국 표준시 기준 초하루 (삭이 한국 시각 00:00~01:00에 걸리는 달은 중국력보다 하루 늦다)
+{
+  const S2 = require('../js/saju.js');
+  // 1973-12-01(음) = 1973-12-25(삭 00:0x KST). 중국력 기준이면 12-24로 하루 어긋남
+  assert.deepStrictEqual(pick(S2.lunarToSolar(1973, 12, 1, false)), { y: 1973, m: 12, d: 25 });
+  assert.deepStrictEqual(pick(S2.lunarToSolar(1973, 12, 28, false)), { y: 1974, m: 1, d: 21 });
+  assert.strictEqual(S2.lunarToSolar(1973, 12, 30, false), null); // 29일뿐인 달
+  const r2 = calc({ y: 1973, m: 12, d: 28, calendar: 'lunar', hour: 15, minute: 30, gender: 'F' });
+  assert.strictEqual(names(r2), '계축 을축 임술 무신');
+  // 변하지 않아야 하는 기준일: 2024 설날 2024-02-10, 2023 윤2월 1일 2023-03-22
+  assert.deepStrictEqual(pick(S2.lunarToSolar(2024, 1, 1, false)), { y: 2024, m: 2, d: 10 });
+  assert.deepStrictEqual(pick(S2.lunarToSolar(2023, 2, 1, true)), { y: 2023, m: 3, d: 22 });
+}
+function pick(o) { return o && { y: o.y, m: o.m, d: o.d }; }
+
 console.log('예시 1975-08-20 07:30 남:', names(calc({ y: 1975, m: 8, d: 20, hour: 7, minute: 30 })));
 console.log('모든 테스트 통과');

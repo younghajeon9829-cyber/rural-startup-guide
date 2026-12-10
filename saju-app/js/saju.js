@@ -65,6 +65,54 @@
 
   /* ---------- 음력 → 양력 (브라우저/Node 내장 Intl 중국력 사용) ---------- */
   let lunarFmt = null;
+  /* 한국 음력은 "삭(新月)이 든 날(한국 표준시 기준)"이 초하루다. 내장 중국력은 UTC+8 기준이라
+   * 삭이 한국 시각 00:00~01:00에 걸리면 초하루가 하루 앞서 나온다(예: 음력 1973-12-28).
+   * 그래서 달의 번호·윤달 구분은 내장 중국력에서 가져오고, 초하루 날짜는 삭 시각을 직접 계산해 한국 시각으로 바로잡는다. */
+  const dtSec = (y) => {
+    let t;
+    if (y < 1920) { t = y - 1900; return -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * t ** 3 - 0.000197 * t ** 4; }
+    if (y < 1941) { t = y - 1920; return 21.2 + 0.84493 * t - 0.0761 * t * t + 0.0020936 * t ** 3; }
+    if (y < 1961) { t = y - 1950; return 29.07 + 0.407 * t - (t * t) / 233 + t ** 3 / 2547; }
+    if (y < 1986) { t = y - 1975; return 45.45 + 1.067 * t - (t * t) / 260 - t ** 3 / 718; }
+    if (y < 2005) { t = y - 2000; return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t ** 3 + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5; }
+    t = y - 2000; return 62.92 + 0.32217 * t + 0.005589 * t * t;
+  };
+  // 삭 시각(UTC ms). Meeus 49장, 오차 1분 안팎
+  function newMoonUtcMs(k) {
+    const r = Math.PI / 180, sn = (d) => Math.sin(d * r);
+    const T = k / 1236.85;
+    let J = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T ** 3 + 0.00000000073 * T ** 4;
+    const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+    const M = 2.5534 + 29.1053567 * k - 0.0000014 * T * T;
+    const Mp = 201.5643 + 385.81693528 * k + 0.0107582 * T * T;
+    const F = 160.7108 + 390.67050284 * k - 0.0016118 * T * T;
+    const Om = 124.7746 - 1.56375588 * k + 0.0020672 * T * T;
+    J += -0.4072 * sn(Mp) + 0.17241 * E * sn(M) + 0.01608 * sn(2 * Mp) + 0.01039 * sn(2 * F) + 0.00739 * E * sn(Mp - M)
+      - 0.00514 * E * sn(Mp + M) + 0.00208 * E * E * sn(2 * M) - 0.00111 * sn(Mp - 2 * F) - 0.00057 * sn(Mp + 2 * F)
+      + 0.00056 * E * sn(2 * Mp + M) - 0.00042 * sn(3 * Mp) + 0.00042 * E * sn(M + 2 * F) + 0.00038 * E * sn(M - 2 * F)
+      - 0.00024 * E * sn(2 * Mp - M) - 0.00017 * sn(Om);
+    const yr = 2000 + (J - 2451545) / 365.25;
+    return (J - 2440587.5) * 86400000 - dtSec(yr) * 1000;
+  }
+  // 당시 한국 표준시의 UTC 오프셋(분): 1908~11년·1954.3~1961.8은 +8:30, 그 밖에는 +9:00
+  function kstOffsetMin(ms) {
+    if (ms < Date.UTC(1912, 0, 1) - 9 * 3600000) return 510;
+    if (ms >= Date.UTC(1954, 2, 20, 15) && ms < Date.UTC(1961, 7, 9, 15)) return 510;
+    return 540;
+  }
+  const kstDay = (ms) => Math.floor((ms + kstOffsetMin(ms) * 60000) / 86400000); // 에포크 이후 일수(한국 날짜)
+  // 중국력의 초하루(UTC 정오 ms 근처)에 대응하는 한국 삭의 날짜와 시각
+  function koreanNewMoon(nearMs) {
+    const k0 = Math.round(((nearMs / 86400000 + 2440587.5) - 2451550.09766) / 29.530588861);
+    let best = null;
+    for (let k = k0 - 1; k <= k0 + 1; k++) {
+      const ms = newMoonUtcMs(k), day = kstDay(ms);
+      const dist = Math.abs(day - Math.floor(nearMs / 86400000));
+      if (!best || dist < best.dist) best = { k, ms, day, dist };
+    }
+    return best;
+  }
+
   function lunarToSolar(ly, lm, ld, leap) {
     if (!lunarFmt) {
       lunarFmt = new Intl.DateTimeFormat('en-u-ca-chinese', {
@@ -83,10 +131,19 @@
       }
       const isLeap = /bis|윤/i.test(mm);
       const mNum = parseInt(mm, 10);
-      if (yy === ly && mNum === lm && dd === ld && isLeap === !!leap) {
-        const d = new Date(t);
-        return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
-      }
+      if (yy !== ly || mNum !== lm || isLeap !== !!leap || dd !== 1) continue;
+      // 이 달의 초하루(중국력) 근처의 삭을 찾아 한국 날짜로 바로잡는다
+      const nm = koreanNewMoon(t);
+      const next = koreanNewMoon(newMoonUtcMs(nm.k + 1));
+      const len = next.day - nm.day; // 29 또는 30
+      if (ld > len) return null; // 한국 음력에는 없는 날(예: 29일뿐인 달의 30일)
+      const d = new Date((nm.day + ld - 1) * 86400000);
+      const local = nm.ms + kstOffsetMin(nm.ms) * 60000;
+      const tod = ((local % 86400000) + 86400000) % 86400000; // 음수(1970년 이전) 방지
+      const minToMidnight = Math.min(tod, 86400000 - tod) / 60000;
+      const out = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+      if (minToMidnight < 3) out.uncertain = true; // 삭이 자정 ±3분이면 계산 오차로 하루 어긋날 수 있음
+      return out;
     }
     return null;
   }
