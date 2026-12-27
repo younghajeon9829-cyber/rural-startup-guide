@@ -561,7 +561,7 @@
       <h3>잘 맞는 점</h3>${n.good.map((t) => `<p>${esc(t)}</p>`).join('')}
       <h3>조율하면 좋은 점</h3>${n.care.map((t) => `<p>${esc(t)}</p>`).join('')}
       <h3>이렇게 해 보세요</h3><p>${esc(n.tip)}</p>
-      <p class="disc">전통 명리의 합·충·오행 관계를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 점수는 관계의 좋고 나쁨이나 미래를 판단하지 않으며, 대화의 소재로 가볍게 활용해 주세요.</p>`;
+      <p class="disc">옛 명리학에서 두 사람의 사주가 서로 어떻게 맞물리는지를 본 참고용 풀이예요. 점수는 관계의 좋고 나쁨이나 앞날을 판단하지 않아요. 서로 이야기 나누는 계기로 가볍게 활용해 주세요.</p>`;
     el.hidden = false;
     $('#compat-actions').hidden = false;
   }
@@ -729,7 +729,7 @@
       <p class="muted">달은 입춘부터 시작해 양력 날짜로 나눴어요.</p>
       <div class="mlist">${n.months.map((m) => `<div class="mrow tone-${m.tone}"><div class="md">${md(m.from)} ~ ${md(m.to)}</div><div><span class="mtag">${MARK[m.tone]}</span><p>${m.text}</p></div></div>`).join('')}</div>
       ${luck}
-      <p class="disc">옛 명리학(사주)에서 올해와 달마다의 흐름을 내 사주와 견줘 본 재미용 풀이예요. 건강·사고·재산 같은 실제 일을 맞히거나 진단하지 않아요. 절기 시각은 계산식으로 구해 몇 분 차이가 날 수 있어요.</p>`;
+      <p class="disc">옛 명리학(사주)에서 올해와 달마다의 흐름을 내 사주와 견줘 본 참고용 풀이예요. 건강·사고·재산 같은 실제 일을 맞히거나 진단하지 않아요. 절기 시각은 계산식으로 구해 몇 분 차이가 날 수 있어요.</p>`;
     go('newyear');
   }
   $('#ny-next').addEventListener('click', () => go('face'));
@@ -750,7 +750,7 @@
     const el = $('#zd-result');
     el.innerHTML = `<h3>${z.animal}띠 · ${z.relName}</h3><p>${z.text}</p><p><b>이렇게 해 보세요</b> · ${z.tip}</p>
       <p class="muted">해당 출생연도(입춘 기준): ${z.years.join(' · ')}</p>
-      <p class="disc">옛 명리학에서 띠끼리 서로 맞는지(짝이 맞는지, 엇갈리는지)를 본 재미용 풀이예요. 같은 띠여도 사주 전체에 따라 달라져요.</p>`;
+      <p class="disc">옛 명리학에서 띠끼리 서로 맞는지(짝이 맞는지, 엇갈리는지)를 본 참고용 풀이예요. 같은 띠여도 사주 전체에 따라 달라져요.</p>`;
     el.hidden = false;
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
@@ -791,7 +791,7 @@
       <h3>${r.action.split(': ')[0]}</h3><p>${r.action.split(': ')[1]}</p>
       <h3>오늘의 생활 팁</h3><p>${r.life}</p>
       <h3>오늘의 색</h3><p><span class="colordot" style="background:${I.ELEMENT_INFO[r.weakElement].color}"></span>${COLOR[r.weakElement]}의 소품이나 옷을 곁들이면 기분 전환에 좋아요. 사주에서 상대적으로 약한 ${S.ELEMENTS[r.weakElement]}(${S.ELEMENTS_H[r.weakElement]})의 기운을 가볍게 채우는 재미로 봐 주세요.</p>
-      <p class="disc">전통 명리의 일진과 내 사주의 관계를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 건강·사고·재산 같은 실제 일을 예측하거나 진단하지 않으며, 생활 팁은 일반적인 습관 제안입니다.</p>`;
+      <p class="disc">옛 명리학에서 오늘의 기운과 내 사주의 관계를 본 참고용 풀이예요. 건강·사고·재산 같은 실제 일을 맞히거나 진단하지 않으며, 생활 팁은 일반적인 습관 제안이에요.</p>`;
     $('#dy-back').hidden = state.after !== 'wizard';
     go('daily');
   }
