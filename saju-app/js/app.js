@@ -240,6 +240,20 @@
   });
   $('#well-skip').addEventListener('click', () => { state.well = null; showCareer(); });
 
+  /* ===== 상담 신청 안내 (결제는 상담이 확정된 분께 개별 안내) ===== */
+  const CONSULT_PHONE = '070-8989-7512';
+  const CONSULT_URL = ''; // 온라인 신청서(구글폼 등) 주소를 넣으면 "온라인으로 신청" 버튼이 나타납니다
+  function consultCard(src) {
+    const online = CONSULT_URL ? `<a class="btn primary" href="${CONSULT_URL}${CONSULT_URL.includes('?') ? '&' : '?'}src=${src}" target="_blank" rel="noopener">✍ 온라인으로 신청</a>` : '';
+    return `<div class="card consult">
+      <h3>1:1 상담이 필요하신가요?</h3>
+      <p>창업·진로·인생 2막이 고민이라면 직접 이야기 나눠 보세요. 사주는 참고로만 두고, 공직과 창업 현장에서 쌓은 경험으로 현실적인 방향을 함께 찾아 드립니다.</p>
+      <p class="muted">상담 방식과 비용은 신청해 주시면 개별로 안내드려요. 창업·진로·인생 설계 상담이며 의료·법률 상담이 아닙니다.</p>
+      <div class="btns">${online}<a class="btn${online ? '' : ' primary'}" href="tel:${CONSULT_PHONE.replace(/-/g, '')}">📞 전화로 문의 ${CONSULT_PHONE}</a></div>
+    </div>`;
+  }
+  $('#consult-deep').innerHTML = consultCard('report');
+
   /* ===== 3-2. 진로·적성 (선택) ===== */
   $('#career-qs').innerHTML = Cr.QUESTIONS.map((q, i) => `
     <fieldset class="cq"><legend>${i + 1}. ${q.q}</legend>
@@ -296,6 +310,7 @@
       <h3>다음에 해 볼 일</h3>
       <p>① 가장 끌리는 분야에서 하루짜리 체험이나 강의를 하나 골라 보세요. ② 해 보고 나서 “또 하고 싶은가”를 적어 보세요. 흥미는 해 봐야 정확해집니다.</p>
       <p class="disc">흥미 12문항과 사주 성향을 합친 참고용 자기 탐색이에요. 직업이 맞는지 판정하거나 합격·진학·채용 결과를 예측하지 않아요. 답은 이 기기 안에서만 계산하고 저장하거나 전송하지 않아요.</p>
+      ${consultCard('career')}
       <div class="btns end">
         <button class="btn ghost" id="career-redo" type="button">다시 답하기</button>
         <button class="btn primary" id="career-next" type="button">다음 · 리포트 보기</button>

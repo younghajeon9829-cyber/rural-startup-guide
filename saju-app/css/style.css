@@ -277,3 +277,8 @@ details.remind>summary{cursor:pointer;font-weight:700}
 .crow .muted{flex:none;width:32px;text-align:right;font-size:.85rem}
 @media (max-width: 480px) { .tabs { flex-wrap: wrap; overflow-x: visible; } .tabs button { flex: 1 1 auto; padding: 9px 10px; } }
 #s-start .muted{color:var(--ink)}
+
+/* 상담 신청 안내 */
+.consult{margin-top:16px;border:1px solid var(--accent);background:var(--soft)}
+.consult .btns{flex-direction:column;align-items:stretch}
+.consult .btn{text-align:center;text-decoration:none}
