@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사주관상">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 
@@ -39,7 +39,7 @@
     <p class="lead">생년월일로 만세력 사주와 2027년 신년운세를 보고, 얼굴 인상으로 전통 관상 풍의 이야기를 풀고, 생활 점검과 진로·적성도 살펴봅니다. 소중한 사람과의 궁합은 링크 하나로 함께 볼 수 있어요. 재미와 자기 이해를 위한 콘텐츠이며 의학적 진단이 아닙니다.</p>
     <p class="alert" id="link-alert" role="alert" hidden>공유 링크가 올바르지 않거나 손상되었어요. 보낸 분께 링크를 다시 요청해 주세요. 아래에서 내 사주를 바로 볼 수도 있습니다.</p>
     <ol class="roadmap" aria-label="진행 순서">
-      <li>내 정보 입력</li><li>2027 신년운세</li><li>사진으로 인상 보기</li><li>생활 점검</li><li>진로·적성</li><li>내 리포트</li><li>궁합</li><li>오늘의 운세</li>
+      <li class="core">내 정보 입력</li><li class="core">2027 신년운세</li><li class="opt">사진으로 인상 보기 <small>선택</small></li><li class="opt">생활 점검 <small>선택</small></li><li class="opt">진로·적성 <small>선택</small></li><li>내 리포트</li><li class="core">궁합</li><li>오늘의 운세</li>
     </ol>
     <div class="btns">
       <button class="btn" id="start-saved" type="button" hidden>저장된 정보로 이어가기</button>
@@ -208,6 +208,11 @@
   <!-- 2027 신년운세 -->
   <section id="step-newyear" aria-labelledby="h-ny" hidden>
     <div class="card res" id="ny-body"></div>
+    <div class="card share-cta">
+      <h3>함께 볼 사람이 있나요?</h3>
+      <p>소중한 사람에게 링크를 보내 보세요. 상대가 동의하고 자기 생년월일을 넣어야만 두 사람의 궁합이 보이고, 원하지 않으면 아무것도 남지 않아요.</p>
+      <button class="btn" id="ny-share" type="button">💌 궁합 링크 보내기</button>
+    </div>
     <div class="btns end">
       <button class="btn ghost" id="ny-card" type="button">🖼 이미지 카드로 저장</button>
       <button class="btn primary" id="ny-next" type="button">다음 · 내 인상 보기</button>
@@ -395,6 +400,6 @@
 <script src="js/daily.js"></script>
 <script src="js/reminder.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=25"></script>
+<script src="js/app.js?v=26"></script>
 </body>
 </html>

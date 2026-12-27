@@ -236,8 +236,13 @@ a.btn { display: inline-block; text-decoration: none; }
 
 /* 시작 화면 로드맵 */
 .roadmap{list-style:none;counter-reset:rm;display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0;padding:0}
-.roadmap li{counter-increment:rm;font-size:.85rem;padding:.3rem .6rem;border:1px solid var(--line,#d9cfbd);border-radius:999px}
-.roadmap li::before{content:counter(rm) ". ";opacity:.6}
+.roadmap li{font-size:.85rem;padding:.3rem .7rem;border:1px solid var(--line,#d9cfbd);border-radius:999px}
+/* 핵심 단계는 강조, 선택 단계는 톤을 낮춤 */
+.roadmap li.core{font-weight:700;border-color:var(--accent);background:var(--soft)}
+.roadmap li.opt{border-style:dashed;color:var(--muted)}
+.roadmap li small{font-size:.72rem;opacity:.85;margin-left:2px}
+.share-cta{margin-top:12px}
+.share-cta .btn{margin-top:6px}
 .small-note{margin-top:.6rem}
 details.remind>summary{cursor:pointer;font-weight:700}
 #start-new.primary,#start-saved.primary{font-size:1.1rem;padding:.9rem 1.4rem;box-shadow:0 4px 14px rgba(160,40,30,.35)}
