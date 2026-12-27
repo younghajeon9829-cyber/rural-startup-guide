@@ -255,3 +255,18 @@ details.remind>summary{cursor:pointer;font-weight:700}
 
 /* 동의 전 버튼을 눌렀을 때 동의 칸 강조 */
 #face-consent-box.need{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 진로·적성 */
+.cq{border:0;padding:0;margin:0 0 18px}
+.cq legend{font-weight:600;font-size:.95rem;margin-bottom:8px;padding:0}
+.cq .seg{display:flex;width:100%}
+.cq .seg label{flex:1}
+.cq .seg span{display:block;text-align:center;padding:10px 2px;font-size:.82rem;cursor:pointer;border-right:1px solid var(--line)}
+.cq .seg label:last-child span{border-right:0}
+.cq .seg input:checked+span{background:var(--ink);color:var(--bg);font-weight:700}
+.cq .seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:-3px}
+.cbar{display:block;flex:1;height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:0 8px;align-self:center}
+.cbar i{display:block;height:100%;background:var(--accent)}
+.crow{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.95rem}
+.crow .cn{width:96px;flex:none}
+.crow .muted{flex:none;width:32px;text-align:right;font-size:.85rem}

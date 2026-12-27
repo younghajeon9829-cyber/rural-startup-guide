@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사주관상">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 
@@ -39,7 +39,7 @@
     <p class="lead">생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 이야기를 풀고, 오늘의 컨디션을 스스로 점검합니다. 재미와 자기 이해를 위한 콘텐츠이며 의학적 진단이 아닙니다.</p>
     <p class="alert" id="link-alert" role="alert" hidden>공유 링크가 올바르지 않거나 손상되었어요. 보낸 분께 링크를 다시 요청해 주세요. 아래에서 내 사주를 바로 볼 수도 있습니다.</p>
     <ol class="roadmap" aria-label="진행 순서">
-      <li>내 정보 입력</li><li>2027 신년운세</li><li>사진으로 인상 보기</li><li>생활 점검</li><li>내 리포트</li><li>궁합</li><li>오늘의 운세</li>
+      <li>내 정보 입력</li><li>2027 신년운세</li><li>사진으로 인상 보기</li><li>생활 점검</li><li>진로·적성</li><li>내 리포트</li><li>궁합</li><li>오늘의 운세</li>
     </ol>
     <div class="btns">
       <button class="btn" id="start-saved" type="button" hidden>저장된 정보로 이어가기</button>
@@ -332,6 +332,21 @@
     </form>
   </section>
 
+  <!-- 3-2. 진로·적성 (선택) -->
+  <section class="card" id="step-career" aria-labelledby="h-career" hidden>
+    <h2 id="h-career">진로·적성 살펴보기</h2>
+    <form id="career-form">
+      <p class="muted">아래 12가지 일에 얼마나 마음이 끌리는지 골라 주세요. 잘하는지가 아니라 <b>해 보고 싶은지</b>를 기준으로, 떠오르는 대로 답하시면 됩니다.</p>
+      <div id="career-qs"></div>
+      <p class="err" id="career-err" role="alert" hidden></p>
+      <div class="btns end">
+        <button class="btn ghost" id="career-skip" type="button">건너뛰기</button>
+        <button class="btn primary" type="submit">결과 보기</button>
+      </div>
+    </form>
+    <div id="career-out" hidden></div>
+  </section>
+
   <!-- 4. 리포트 -->
   <section id="result" hidden aria-labelledby="h-result">
     <h2 id="h-result" class="res-title">나의 리포트</h2>
@@ -374,11 +389,12 @@
 <script src="js/interpret.js?v=3"></script>
 <script src="js/compat.js"></script>
 <script src="js/newyear.js"></script>
+<script src="js/career.js"></script>
 <script src="js/share.js"></script>
 <script src="js/card.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/reminder.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=23"></script>
+<script src="js/app.js?v=24"></script>
 </body>
 </html>

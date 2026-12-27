@@ -3,10 +3,10 @@
   const BOOT_HASH = location.hash; // 부팅 중 해시가 지워지기 전에 보관
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card, Dy = window.Daily, Rm = window.Reminder, Ny = window.NewYear;
+  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card, Dy = window.Daily, Rm = window.Reminder, Ny = window.NewYear, Cr = window.Career;
 
   const state = { saju: null, face: null, well: null, after: 'wizard', invite: null, rel: null, input: null, reportShown: false };
-  const sections = { start: $('#s-start'), zodiac: $('#s-zodiac'), newyear: $('#step-newyear'), share: $('#s-share'), saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat'), daily: $('#step-daily') };
+  const sections = { start: $('#s-start'), zodiac: $('#s-zodiac'), newyear: $('#step-newyear'), share: $('#s-share'), saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), career: $('#step-career'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat'), daily: $('#step-daily') };
 
   function go(step) {
     Object.keys(sections).forEach((k) => (sections[k].hidden = k !== step));
@@ -236,9 +236,76 @@
       sleep: Number($('#q-sleep').value), fatigue: Number($('#q-fatigue').value), tension: Number($('#q-tension').value),
       water: Number($('#q-water').value), caffeine: Number($('#q-caff').value), move: Number($('#q-move').value),
     };
-    render();
+    showCareer();
   });
-  $('#well-skip').addEventListener('click', () => { state.well = null; render(); });
+  $('#well-skip').addEventListener('click', () => { state.well = null; showCareer(); });
+
+  /* ===== 3-2. 진로·적성 (선택) ===== */
+  $('#career-qs').innerHTML = Cr.QUESTIONS.map((q, i) => `
+    <fieldset class="cq"><legend>${i + 1}. ${q.q}</legend>
+      <div class="seg">${Cr.CHOICES.map((c, k) => `<label><input type="radio" name="cq${i}" value="${k}"><span>${c}</span></label>`).join('')}</div>
+    </fieldset>`).join('');
+  function showCareer() {
+    $('#career-form').hidden = false;
+    $('#career-out').hidden = true;
+    $('#career-err').hidden = true;
+    go('career');
+  }
+  $('#career-skip').addEventListener('click', () => { state.career = null; render(); });
+  $('#career-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const answers = Cr.QUESTIONS.map((q, i) => {
+      const c = document.querySelector(`input[name="cq${i}"]:checked`);
+      return c ? Number(c.value) : null;
+    });
+    const miss = answers.indexOf(null);
+    if (miss >= 0) {
+      const er = $('#career-err');
+      er.textContent = `${miss + 1}번 문항에 답해 주세요. (${answers.filter((a) => a === null).length}개 남았어요)`;
+      er.hidden = false;
+      document.querySelectorAll('.cq')[miss].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const a = Cr.analyze(answers, state.saju);
+    state.career = a;
+    const T = Cr.TYPES;
+    const bar = (c) => `<div class="crow"><span class="cn">${T[c].name}</span><span class="cbar" role="img" aria-label="6점 중 ${a.scores[c]}점"><i style="width:${Math.round((a.scores[c] / a.max) * 100)}%"></i></span><span class="muted">${a.scores[c]}/6</span></div>`;
+    const first = a.top[0];
+    if (!first) {
+      $('#career-out').innerHTML = '<div class="today-box">끌리는 일이 아직 뚜렷하지 않아요</div><p>12가지 모두 “별로”라고 답하셨어요. 그럴 수 있어요. 흥미는 해 보면서 생기는 경우가 많으니, 관심이 조금이라도 가는 활동을 하루짜리 체험으로 가볍게 해 보세요. 그런 다음 다시 답해 보시면 달라질 수 있어요.</p><div class="btns end"><button class="btn ghost" id="career-redo" type="button">다시 답하기</button><button class="btn primary" id="career-next" type="button">다음 · 리포트 보기</button></div>';
+      $('#career-form').hidden = true; $('#career-out').hidden = false;
+      $('#career-redo').addEventListener('click', showCareer); $('#career-next').addEventListener('click', () => render());
+      return;
+    }
+    const mix = a.overlap.length
+      ? `<p>흥미와 타고난 성향이 함께 가리키는 곳은 <b>${a.overlap.map((t) => T[t].name).join(' · ')}</b>입니다. 이쪽은 좋아하는 일이면서 일하는 방식도 잘 맞는 편이라, 먼저 작게 해 볼 만합니다.</p>`
+      : '<p>흥미와 타고난 성향이 서로 다른 곳을 가리킵니다. 흥미는 <b>무슨 일을 하고 싶은지</b>, 성향은 <b>어떤 방식으로 일하면 편한지</b>로 나눠 읽어 보세요.</p>';
+    const flat = a.flat ? '<p class="muted">답이 거의 고르게 나와 뚜렷한 쏠림이 없어요. 마음에 끌리는 일이 아직 많거나 정해지지 않았다는 뜻이니, 아래 분야를 하나씩 가볍게 경험해 보시는 것을 권합니다.</p>' : '';
+    $('#career-out').innerHTML = `
+      <div class="today-box">나의 흥미 유형 · <b>${a.top.map((t) => T[t].name).join(' · ')}</b></div>
+      ${flat}
+      ${a.ranked.map(bar).join('')}
+      <h3>가장 끌리는 방향 · ${T[first].name}</h3>
+      <p>${T[first].tag}에 마음이 끌립니다.</p>
+      <p><b>살펴볼 분야</b> · ${T[first].fields}</p>
+      <p><b>농촌·로컬에서는</b> ${T[first].local}</p>
+      ${a.top[1] ? `<h3>다음으로 끌리는 방향 · ${T[a.top[1]].name}</h3><p><b>살펴볼 분야</b> · ${T[a.top[1]].fields}</p>` : ''}
+      <h3>사주로 본 일하는 방식</h3>
+      ${a.styles.length ? a.styles.map((s) => `<p>${s.text}</p>`).join('') : '<p>사주에서 뚜렷하게 앞서는 성향은 보이지 않습니다.</p>'}
+      ${mix}
+      <h3>다음에 해 볼 일</h3>
+      <p>① 가장 끌리는 분야에서 하루짜리 체험이나 강의를 하나 골라 보세요. ② 해 보고 나서 “또 하고 싶은가”를 적어 보세요. 흥미는 해 봐야 정확해집니다.</p>
+      <p class="disc">흥미 12문항과 사주 성향을 합친 참고용 자기 탐색이에요. 직업이 맞는지 판정하거나 합격·진학·채용 결과를 예측하지 않아요. 답은 이 기기 안에서만 계산하고 저장하거나 전송하지 않아요.</p>
+      <div class="btns end">
+        <button class="btn ghost" id="career-redo" type="button">다시 답하기</button>
+        <button class="btn primary" id="career-next" type="button">다음 · 리포트 보기</button>
+      </div>`;
+    $('#career-form').hidden = true;
+    $('#career-out').hidden = false;
+    $('#career-out').scrollIntoView({ block: 'start' });
+    $('#career-redo').addEventListener('click', showCareer);
+    $('#career-next').addEventListener('click', () => render());
+  });
 
   /* ===== 4. 리포트 ===== */
   const pct = (n, t) => Math.round((n / t) * 100);
@@ -728,7 +795,7 @@
   };
   startRefresh();
   function resetAll() {
-    state.saju = state.face = state.well = null; state.reportShown = false; state.invite = null; state.rel = null;
+    state.saju = state.face = state.well = state.career = null; state.reportShown = false; state.invite = null; state.rel = null;
     F.clearCanvas(work);
     $('#face-done').hidden = true; $('#face-next').hidden = true; $('#face-skip').hidden = false; status('');
     $('#share-done').hidden = true;
