@@ -225,17 +225,17 @@
       <fieldset>
         <legend>생년월일</legend>
         <div class="row3">
-          <label>연도<input id="by" type="number" inputmode="numeric" min="1900" max="2100" placeholder="1975" required></label>
-          <label>월<input id="bm" type="number" inputmode="numeric" min="1" max="12" placeholder="8" required></label>
-          <label>일<input id="bd" type="number" inputmode="numeric" min="1" max="31" placeholder="20" required></label>
+          <label>연도<input id="by" type="number" inputmode="numeric" min="1900" max="2100" required></label>
+          <label>월<input id="bm" type="number" inputmode="numeric" min="1" max="12" required></label>
+          <label>일<input id="bd" type="number" inputmode="numeric" min="1" max="31" required></label>
         </div>
       </fieldset>
 
       <fieldset>
         <legend>태어난 시각</legend>
         <div class="row2">
-          <label>시<input id="bh" type="number" inputmode="numeric" min="0" max="23" placeholder="7"></label>
-          <label>분<input id="bmin" type="number" inputmode="numeric" min="0" max="59" placeholder="30"></label>
+          <label>시<input id="bh" type="number" inputmode="numeric" min="0" max="23"></label>
+          <label>분<input id="bmin" type="number" inputmode="numeric" min="0" max="59"></label>
         </div>
         <label class="check"><input type="checkbox" id="no-time"><span>태어난 시각을 몰라요 <small>(시주 없이 6글자로 봅니다)</small></span></label>
         <label class="check"><input type="checkbox" id="correct30"><span>출생 시각에서 30분 빼기 <small>(동경 135° 표준시를 한국 경도에 맞추는 보정. 보정 여부는 학파마다 다릅니다)</small></span></label>
@@ -372,6 +372,6 @@
 <script src="js/daily.js"></script>
 <script src="js/reminder.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=20"></script>
 </body>
 </html>
