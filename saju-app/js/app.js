@@ -616,25 +616,25 @@
   });
 
   /* ===== 6-1. 2027 신년운세 · 띠별 ===== */
-  const MARK = { go: '추진하기 좋은 달', care: '정비·점검의 달', mid: '무난한 달' };
+  const MARK = { go: '힘내서 해 볼 달', care: '차분히 돌아볼 달', mid: '무난한 달' };
   function showNewYear() {
     const n = Ny.newYear(state.saju);
     state.ny = n;
     const md = (x) => `${x.m}/${x.d}`;
-    const luck = n.luck ? `<h3>지금의 대운과 함께 보면</h3><p>지금은 <b>${n.luck.name}</b> 대운(${n.luck.from}세~)으로, 대운의 기운은 나에게 <b>${n.luck.god}</b>으로 작용합니다. ${n.year}년의 <b>${n.god}</b> 흐름과 겹쳐 읽으면, 한 해의 방향은 올해의 키워드에 두고 바탕의 흐름은 대운이 받쳐 준다고 보시면 됩니다.</p>` : '';
+    const luck = n.luck ? `<h3>10년 단위의 큰 흐름과 함께 보면</h3><p>지금은 10년마다 바뀌는 큰 흐름(대운) 중 <b>${n.luck.name}</b> 시기(${n.luck.from}세~)예요. 이 시기는 ‘<b>${n.luck.keyword}</b>’ 쪽으로 힘을 줍니다. 올해 키워드와 함께 보면, 한 해의 방향은 올해 키워드에 두고 바탕의 분위기는 큰 흐름이 받쳐 준다고 보시면 돼요.</p>` : '';
     $('#ny-body').innerHTML = `
       <h2 id="h-ny">${n.year}년 ${n.name}(${n.hanja})년 신년운세</h2>
-      <p class="muted">사주의 새해는 1월 1일이 아니라 입춘(${md(n.months[0].from)})부터 적용됩니다.</p>
+      <p class="muted">사주에서는 새해가 1월 1일이 아니라 입춘(${md(n.months[0].from)})부터 시작돼요.</p>
       <div class="today-box">올해의 키워드 · <b>${n.keyword}</b></div>
       <p>${n.summary}</p>
       ${n.axes.map((a) => `<div class="srow"><span>${a.name}</span>${stars(a.stars)}</div>`).join('')}
-      <h3>올해 내 사주와 만나는 자리</h3>
-      ${n.rels.length ? n.rels.map((r) => `<p>${r.text}</p>`).join('') : '<p>특별히 부딪히거나 합하는 자리는 없어, 내 의지와 계획대로 흐름을 만들어 가기 좋은 해입니다.</p>'}
+      <h3>올해 내 주변 흐름</h3>
+      ${n.rels.length ? n.rels.map((r) => `<p>${r.text}</p>`).join('') : '<p>특별히 부딪히거나 맞물리는 곳은 없어요. 내 뜻대로 계획해 가기 좋은 해예요.</p>'}
       <h3>월별 흐름</h3>
-      <p class="muted">입춘을 기준으로 한 달이 바뀝니다(양력 날짜 기준).</p>
+      <p class="muted">달은 입춘부터 시작해 양력 날짜로 나눴어요.</p>
       <div class="mlist">${n.months.map((m) => `<div class="mrow tone-${m.tone}"><div class="md">${md(m.from)} ~ ${md(m.to)}</div><div><span class="mtag">${MARK[m.tone]}</span><p>${m.text}</p></div></div>`).join('')}</div>
       ${luck}
-      <p class="disc">전통 명리의 세운·월운과 내 사주의 관계를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 건강·사고·재산 같은 실제 일을 예측하거나 진단하지 않으며, 절기 시각은 계산식으로 구해 몇 분 정도 차이가 있을 수 있어요.</p>`;
+      <p class="disc">옛 명리학(사주)에서 올해와 달마다의 흐름을 내 사주와 견줘 본 재미용 풀이예요. 건강·사고·재산 같은 실제 일을 맞히거나 진단하지 않아요. 절기 시각은 계산식으로 구해 몇 분 차이가 날 수 있어요.</p>`;
     go('newyear');
   }
   $('#ny-next').addEventListener('click', () => go('face'));
@@ -654,7 +654,7 @@
     const el = $('#zd-result');
     el.innerHTML = `<h3>${z.animal}띠 · ${z.relName}</h3><p>${z.text}</p><p><b>이렇게 해 보세요</b> · ${z.tip}</p>
       <p class="muted">해당 출생연도(입춘 기준): ${z.years.join(' · ')}</p>
-      <p class="disc">전통 명리의 지지 관계(합·충·삼합)를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 같은 띠여도 사주 전체에 따라 흐름은 달라져요.</p>`;
+      <p class="disc">옛 명리학에서 띠끼리 서로 맞는지(짝이 맞는지, 엇갈리는지)를 본 재미용 풀이예요. 같은 띠여도 사주 전체에 따라 달라져요.</p>`;
     el.hidden = false;
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
