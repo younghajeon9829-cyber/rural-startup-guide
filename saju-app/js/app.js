@@ -3,10 +3,10 @@
   const BOOT_HASH = location.hash; // 부팅 중 해시가 지워지기 전에 보관
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card, Dy = window.Daily, Rm = window.Reminder;
+  const S = window.Saju, I = window.Interpret, F = window.Face, C = window.Compat, Sh = window.Share, Cd = window.Card, Dy = window.Daily, Rm = window.Reminder, Ny = window.NewYear;
 
   const state = { saju: null, face: null, well: null, after: 'wizard', invite: null, rel: null, input: null, reportShown: false };
-  const sections = { start: $('#s-start'), share: $('#s-share'), saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat'), daily: $('#step-daily') };
+  const sections = { start: $('#s-start'), zodiac: $('#s-zodiac'), newyear: $('#step-newyear'), share: $('#s-share'), saju: $('#step-saju'), face: $('#step-face'), well: $('#step-well'), result: $('#result'), invite: $('#step-invite'), compat: $('#step-compat'), daily: $('#step-daily') };
 
   function go(step) {
     Object.keys(sections).forEach((k) => (sections[k].hidden = k !== step));
@@ -68,7 +68,7 @@
     }
     if (state.after === 'compat' && state.invite) showCompat();
     else if (state.after === 'daily') showDaily();
-    else go('face');
+    else showNewYear();
   });
 
   /* ===== 2. 관상 ===== */
@@ -263,7 +263,7 @@
       <h3>${sj.dayMaster.title}</h3><p>${sj.dayMaster.text}</p>
       <h3>오행 균형</h3>${bars}${sj.balance.map((t) => `<p>${t}</p>`).join('')}
       <h3>삶의 구도</h3>${sj.structure.map((s) => `<p><b>${s.name}(${s.label})</b> — ${s.text}</p>`).join('')}
-      <h3>올해 ${sj.year.year}년 · ${sj.year.name} (${sj.year.god})</h3><p>${sj.year.text}</p>
+      <h3>올해 ${sj.year.year}년 · ${sj.year.name} (${sj.year.god})</h3>${sj.year.year < new Date().getFullYear() ? `<p class="muted">입춘(2월 4일 무렵) 전이라 사주로는 아직 ${sj.year.year}년 흐름입니다. 새해 풀이는 앞 단계의 “${Ny.TARGET_YEAR}년 신년운세”에서 볼 수 있어요.</p>` : ''}<p>${sj.year.text}</p>
       <h3>대운 흐름</h3>
       <p class="muted">${r.luck.forward ? '순행' : '역행'} · 첫 대운은 만 ${r.luck.startAge.toFixed(1)}세 무렵부터 10년 단위로 바뀝니다.${sj.luck ? ` 지금은 <b>${sj.luck.name}</b> 대운(${sj.luck.from}세~)으로, ${sj.luck.text}` : ''}</p>
       <div class="luck">${luckList}</div>
@@ -490,7 +490,7 @@
     const wasReply = state.invite && state.invite.type === 'reply';
     state.invite = null; state.rel = null; clearHash();
     state.after = 'wizard'; // 여기서부터 기본 로드맵(관상 → 점검 → 리포트 → 궁합 → 운세)
-    go(wasReply || !state.saju ? 'saju' : 'face');
+    if (wasReply || !state.saju) go('saju'); else showNewYear(); // 방금 계산한 내 사주가 있으면 신년운세부터 이어감
   });
 
   /* --- 공유 링크 만들기(동의 확인) --- */
@@ -615,6 +615,53 @@
     if (r !== 'cancel') $('#cd-status').className = 'status good';
   });
 
+  /* ===== 6-1. 2027 신년운세 · 띠별 ===== */
+  const MARK = { go: '추진하기 좋은 달', care: '정비·점검의 달', mid: '무난한 달' };
+  function showNewYear() {
+    const n = Ny.newYear(state.saju);
+    state.ny = n;
+    const md = (x) => `${x.m}/${x.d}`;
+    const luck = n.luck ? `<h3>지금의 대운과 함께 보면</h3><p>지금은 <b>${n.luck.name}</b> 대운(${n.luck.from}세~)으로, 대운의 기운은 나에게 <b>${n.luck.god}</b>으로 작용합니다. ${n.year}년의 <b>${n.god}</b> 흐름과 겹쳐 읽으면, 한 해의 방향은 올해의 키워드에 두고 바탕의 흐름은 대운이 받쳐 준다고 보시면 됩니다.</p>` : '';
+    $('#ny-body').innerHTML = `
+      <h2 id="h-ny">${n.year}년 ${n.name}(${n.hanja})년 신년운세</h2>
+      <p class="muted">사주의 새해는 1월 1일이 아니라 입춘(${md(n.months[0].from)})부터 적용됩니다.</p>
+      <div class="today-box">올해의 키워드 · <b>${n.keyword}</b></div>
+      <p>${n.summary}</p>
+      ${n.axes.map((a) => `<div class="srow"><span>${a.name}</span>${stars(a.stars)}</div>`).join('')}
+      <h3>올해 내 사주와 만나는 자리</h3>
+      ${n.rels.length ? n.rels.map((r) => `<p>${r.text}</p>`).join('') : '<p>특별히 부딪히거나 합하는 자리는 없어, 내 의지와 계획대로 흐름을 만들어 가기 좋은 해입니다.</p>'}
+      <h3>월별 흐름</h3>
+      <p class="muted">입춘을 기준으로 한 달이 바뀝니다(양력 날짜 기준).</p>
+      <div class="mlist">${n.months.map((m) => `<div class="mrow tone-${m.tone}"><div class="md">${md(m.from)} ~ ${md(m.to)}</div><div><span class="mtag">${MARK[m.tone]}</span><p>${m.text}</p></div></div>`).join('')}</div>
+      ${luck}
+      <p class="disc">전통 명리의 세운·월운과 내 사주의 관계를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 건강·사고·재산 같은 실제 일을 예측하거나 진단하지 않으며, 절기 시각은 계산식으로 구해 몇 분 정도 차이가 있을 수 있어요.</p>`;
+    go('newyear');
+  }
+  $('#ny-next').addEventListener('click', () => go('face'));
+  $('#ny-card').addEventListener('click', () => {
+    const n = state.ny;
+    if (!n) return;
+    showCard(Cd.yearCard({ year: n.year, name: n.name, keyword: n.keyword, text: n.summary.replace(/<[^>]+>/g, ''), axes: n.axes }), 'newyear-card.png');
+  });
+
+  const EMOJI = ['🐭', '🐮', '🐯', '🐰', '🐲', '🐍', '🐴', '🐑', '🐵', '🐔', '🐶', '🐷'];
+  $('#zd-grid').innerHTML = EMOJI.map((e, i) => `<button class="rel-btn" type="button" data-b="${i}" aria-pressed="false">${e} ${S.ANIMALS[i]}띠</button>`).join('');
+  $('#zd-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('.rel-btn');
+    if (!b) return;
+    const z = Ny.zodiac(Number(b.dataset.b));
+    $$('#zd-grid .rel-btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const el = $('#zd-result');
+    el.innerHTML = `<h3>${z.animal}띠 · ${z.relName}</h3><p>${z.text}</p><p><b>이렇게 해 보세요</b> · ${z.tip}</p>
+      <p class="muted">해당 출생연도(입춘 기준): ${z.years.join(' · ')}</p>
+      <p class="disc">전통 명리의 지지 관계(합·충·삼합)를 바탕으로 한 오락·자기 이해용 콘텐츠입니다. 같은 띠여도 사주 전체에 따라 흐름은 달라져요.</p>`;
+    el.hidden = false;
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#start-zodiac').addEventListener('click', () => { $('#zd-result').hidden = true; $$('#zd-grid .rel-btn').forEach((x) => x.setAttribute('aria-pressed', 'false')); go('zodiac'); });
+  $('#zd-back').addEventListener('click', () => go('start'));
+  $('#zd-mine').addEventListener('click', () => $('#start-new').click());
+
   /* ===== 7. 오늘의 운세 ===== */
   const PROFILE_KEY = 'wsj.profile.v1';
   function loadProfile() {
@@ -677,7 +724,7 @@
   $('#start-saved').addEventListener('click', () => {
     if (!useSavedProfile()) { startRefresh(); return; }
     state.after = 'wizard';
-    go('face'); // 저장된 정보로 입력 단계는 건너뛰고 로드맵의 다음 단계부터
+    showNewYear(); // 저장된 정보로 입력 단계는 건너뛰고 로드맵의 다음 단계부터
   });
   $('#brand').addEventListener('click', (e) => {
     e.preventDefault();

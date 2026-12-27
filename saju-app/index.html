@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사주관상">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 
@@ -28,18 +28,19 @@
 
   <!-- 0. 시작 -->
   <section class="hero" id="s-start" aria-labelledby="h-start">
-    <p class="eyebrow">사주 · 관상 · 궁합 · 오늘의 운세</p>
+    <p class="eyebrow">2027 정미년 신년운세 · 사주 · 관상 · 궁합</p>
     <h1 id="h-start">타고난 흐름과<br>지금의 인상을 함께 봅니다</h1>
     <p class="lead">생년월일로 만세력 사주를 계산하고, 얼굴 인상으로 전통 관상 풍의 이야기를 풀고, 오늘의 컨디션을 스스로 점검합니다. 재미와 자기 이해를 위한 콘텐츠이며 의학적 진단이 아닙니다.</p>
     <p class="alert" id="link-alert" role="alert" hidden>공유 링크가 올바르지 않거나 손상되었어요. 보낸 분께 링크를 다시 요청해 주세요. 아래에서 내 사주를 바로 볼 수도 있습니다.</p>
     <ol class="roadmap" aria-label="진행 순서">
-      <li>내 정보 입력</li><li>사진으로 인상 보기</li><li>생활 점검</li><li>내 리포트</li><li>궁합</li><li>오늘의 운세</li>
+      <li>내 정보 입력</li><li>2027 신년운세</li><li>사진으로 인상 보기</li><li>생활 점검</li><li>내 리포트</li><li>궁합</li><li>오늘의 운세</li>
     </ol>
     <div class="btns">
       <button class="btn" id="start-saved" type="button" hidden>저장된 정보로 이어가기</button>
       <button class="btn primary big" id="start-new" type="button">내 생년월일로 시작하기</button>
+      <button class="btn" id="start-zodiac" type="button">🐑 띠만 골라 2027년 운세 보기</button>
     </div>
-    <p class="muted small-note">약 1분이면 첫 결과를 볼 수 있어요. 사진과 점검은 건너뛸 수 있습니다.</p>
+    <p class="muted small-note">입력하면 바로 2027년 신년운세를 보여 드려요. 사진과 점검은 건너뛸 수 있습니다.</p>
     <details class="manual" id="install-guide">
       <summary>📲 앱처럼 쓰기 · 홈 화면에 설치</summary>
       <p class="muted"><b>안드로이드</b> Chrome 메뉴(⋮) → 「홈 화면에 추가」 또는 「앱 설치」<br><b>아이폰</b> Safari 공유 버튼 → 「홈 화면에 추가」</p>
@@ -184,6 +185,28 @@
       <button class="btn primary" id="sd-make" type="button" disabled>링크 만들기</button>
     </div>
   </dialog>
+
+  <!-- 띠별 2027 운세 -->
+  <section class="card" id="s-zodiac" aria-labelledby="h-zodiac" hidden>
+    <h2 id="h-zodiac">띠별 2027년 운세</h2>
+    <p class="muted">2027년은 정미(丁未)년, 양의 해입니다. 띠를 고르면 올해의 기운과 어떤 관계인지 알려 드려요.</p>
+    <div class="notice"><p>사주에서 띠와 해는 1월 1일이나 설날이 아니라 <b>입춘(2월 4일 무렵)</b>에 바뀝니다. 1월~2월 초에 태어났다면 전년도 띠를 확인해 주세요. (2027년 설날은 양력 2월 7일입니다.)</p></div>
+    <div class="rel-grid" id="zd-grid"></div>
+    <div id="zd-result" hidden></div>
+    <div class="btns end">
+      <button class="btn ghost" id="zd-back" type="button">이전</button>
+      <button class="btn primary" id="zd-mine" type="button">내 생년월일로 자세히 보기</button>
+    </div>
+  </section>
+
+  <!-- 2027 신년운세 -->
+  <section id="step-newyear" aria-labelledby="h-ny" hidden>
+    <div class="card res" id="ny-body"></div>
+    <div class="btns end">
+      <button class="btn ghost" id="ny-card" type="button">🖼 이미지 카드로 저장</button>
+      <button class="btn primary" id="ny-next" type="button">다음 · 내 인상 보기</button>
+    </div>
+  </section>
 
   <!-- 1. 사주 입력 -->
   <section class="card" id="step-saju" aria-labelledby="h-saju">
@@ -343,11 +366,12 @@
 <script src="js/saju.js?v=2"></script>
 <script src="js/interpret.js?v=3"></script>
 <script src="js/compat.js"></script>
+<script src="js/newyear.js"></script>
 <script src="js/share.js"></script>
 <script src="js/card.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/reminder.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=18"></script>
+<script src="js/app.js?v=19"></script>
 </body>
 </html>
