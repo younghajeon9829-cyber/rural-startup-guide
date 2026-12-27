@@ -243,3 +243,12 @@ details.remind>summary{cursor:pointer;font-weight:700}
 #start-new.primary,#start-saved.primary{font-size:1.1rem;padding:.9rem 1.4rem;box-shadow:0 4px 14px rgba(160,40,30,.35)}
 .hero .btns{flex-direction:column;align-items:stretch}
 .hero .btns .btn{width:100%}
+
+/* 신년운세 월별 */
+.mlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.mrow{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.mrow .md{font-weight:700;font-size:.9rem;color:var(--muted)}
+.mrow p{margin:4px 0 0;font-size:.92rem}
+.mtag{display:inline-block;font-size:.76rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.tone-go{border-color:var(--accent)}.tone-go .mtag{background:var(--accent);color:var(--accent-ink)}
+.tone-care .mtag{background:transparent;border:1px solid var(--muted);color:var(--muted)}

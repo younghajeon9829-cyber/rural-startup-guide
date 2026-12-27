@@ -110,6 +110,24 @@
     return canvas;
   }
 
+  // 신년운세 카드: 간지·생년월일 없이 키워드와 분야별 흐름만 담는다
+  function yearCard(d) {
+    const { canvas, ctx } = frame(d.year + '년 나의 신년운세');
+    ctx.fillStyle = C.accent; ctx.font = `600 34px ${SANS}`; ctx.fillText(d.year + '년 · ' + d.name + '년', PAD, 250);
+    ctx.fillStyle = C.ink; ctx.font = `700 72px ${SERIF}`;
+    const tl = wrap(ctx, '올해의 키워드 · ' + d.keyword, W - PAD * 2).slice(0, 2);
+    tl.forEach((l, i) => ctx.fillText(l, PAD, 350 + i * 90));
+    let y = 350 + (tl.length - 1) * 90 + 100;
+    ctx.font = `34px ${SANS}`; ctx.fillStyle = C.ink;
+    const bl = wrap(ctx, d.text, W - PAD * 2).slice(0, 5);
+    bl.forEach((l, i) => ctx.fillText(l, PAD, y + i * 54));
+    y += (bl.length - 1) * 54 + 100;
+    ctx.fillStyle = C.accent; ctx.font = `600 34px ${SANS}`; ctx.fillText('분야별 흐름', PAD, y);
+    bars(ctx, d.axes.map((a) => ({ name: a.name, pct: a.stars * 20, label: a.stars + '/5', color: C.accent })), PAD, y + 70, W - PAD * 2, 74);
+    footer(ctx, '재미로 보는 사주 · 의학적 진단이나 예측이 아닙니다');
+    return canvas;
+  }
+
   async function save(canvas, filename) {
     const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
     const file = new File([blob], filename, { type: 'image/png' });
@@ -125,5 +143,5 @@
     return 'downloaded';
   }
 
-  root.Card = { compatCard, sajuCard, save };
+  root.Card = { compatCard, sajuCard, yearCard, save };
 })(typeof self !== 'undefined' ? self : this);
