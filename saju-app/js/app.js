@@ -119,12 +119,25 @@
 
   $('#face-consent').addEventListener('change', (e) => {
     const on = e.target.checked;
-    $('#cam-start').disabled = !on;
-    $('#file').disabled = !on;
+    $('#cam-start').setAttribute('aria-disabled', String(!on));
     $('#file-btn').setAttribute('aria-disabled', String(!on));
+    $('#consent-hint').hidden = on;
+    $('#face-consent-box').classList.remove('need');
+    if (on) status('');
   });
+  // 동의 전에 버튼을 눌렀을 때: 아무 반응이 없지 않게 이유를 알려 주고 동의 칸으로 안내
+  function needConsent() {
+    if ($('#face-consent').checked) return false;
+    status('먼저 위의 “(필수) 동의” 칸을 체크해 주세요. 체크하면 버튼이 켜집니다.', 'bad');
+    const box = $('#face-consent-box');
+    box.classList.add('need');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return true;
+  }
+  $('#file-btn').addEventListener('click', (e) => { if (needConsent()) e.preventDefault(); });
 
   $('#cam-start').addEventListener('click', async () => {
+    if (needConsent()) return;
     try {
       clearCountdown();
       status('카메라를 여는 중…');

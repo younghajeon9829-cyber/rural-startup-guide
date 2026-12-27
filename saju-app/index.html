@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사주관상">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 
@@ -280,10 +280,11 @@
     <p class="tips" id="face-tips" hidden>정면을 바라보고, 얼굴에 그늘이 지지 않는 밝은 곳에서, 앞머리와 안경은 가능하면 치우고 무표정에 가깝게 찍어 주세요.</p>
 
     <div class="btns">
-      <button class="btn" id="cam-start" type="button" disabled>카메라 켜기</button>
+      <button class="btn" id="cam-start" type="button" aria-disabled="true">카메라 켜기</button>
       <button class="btn primary" id="cam-shot" type="button" hidden>촬영하고 분석</button>
-      <label class="btn file" id="file-btn" aria-disabled="true">앨범에서 사진 선택<input id="file" type="file" accept="image/*" disabled></label>
+      <label class="btn file" id="file-btn" aria-disabled="true">앨범에서 사진 선택<input id="file" type="file" accept="image/*"></label>
     </div>
+    <p class="muted small-note" id="consent-hint">버튼이 흐리게 보이면, 위의 <b>(필수) 동의</b> 칸을 먼저 체크해 주세요.</p>
     <p class="status" id="face-status" role="status" aria-live="polite"></p>
 
     <details id="manual" class="manual">
@@ -372,6 +373,6 @@
 <script src="js/daily.js"></script>
 <script src="js/reminder.js"></script>
 <script src="js/face.js"></script>
-<script src="js/app.js?v=22"></script>
+<script src="js/app.js?v=23"></script>
 </body>
 </html>
