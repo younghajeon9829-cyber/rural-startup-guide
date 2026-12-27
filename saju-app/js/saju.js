@@ -276,7 +276,8 @@
     const now = o.now || new Date();
     const nowJd = jdFromUtcMs(now.getTime());
     const nowLon = sunLongitude(nowJd);
-    const nowYear = now.getFullYear() - (now.getMonth() < 2 && nowLon < 315 && nowLon >= 270 ? 1 : 0);
+    // o.year: 풀이할 해를 직접 지정(입춘 전에 보더라도 새해 기준으로 보여 주기 위함)
+    const nowYear = Number.isInteger(o.year) ? o.year : now.getFullYear() - (now.getMonth() < 2 && nowLon < 315 && nowLon >= 270 ? 1 : 0);
     const thisYear = pillar(mod(nowYear - 4, 10), mod(nowYear - 4, 12));
     const age = (nowJd - jd) / 365.2422;
     let curLuck = null;
