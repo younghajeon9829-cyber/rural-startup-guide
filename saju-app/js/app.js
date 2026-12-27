@@ -58,7 +58,7 @@
       correct30: $('#correct30').checked && !noTime,
     };
     try {
-      state.saju = S.calculate(inp);
+      state.saju = S.calculate(Object.assign({ year: Ny.TARGET_YEAR }, inp));
       state.input = inp;
     } catch (ex) {
       return fail(ex.message);
@@ -343,7 +343,7 @@
       <h3>${sj.dayMaster.title}</h3><p>${sj.dayMaster.text}</p>
       <h3>오행 균형</h3>${bars}${sj.balance.map((t) => `<p>${t}</p>`).join('')}
       <h3>삶의 구도</h3>${sj.structure.map((s) => `<p><b>${s.name}(${s.label})</b> — ${s.text}</p>`).join('')}
-      <h3>올해 ${sj.year.year}년 · ${sj.year.name} (${sj.year.god})</h3>${sj.year.year < new Date().getFullYear() ? `<p class="muted">입춘(2월 4일 무렵) 전이라 사주로는 아직 ${sj.year.year}년 흐름입니다. 새해 풀이는 앞 단계의 “${Ny.TARGET_YEAR}년 신년운세”에서 볼 수 있어요.</p>` : ''}<p>${sj.year.text}</p>
+      <h3>올해 ${sj.year.year}년 · ${sj.year.name} (${sj.year.god})</h3><p>${sj.year.text}</p>
       <h3>대운 흐름</h3>
       <p class="muted">${r.luck.forward ? '순행' : '역행'} · 첫 대운은 만 ${r.luck.startAge.toFixed(1)}세 무렵부터 10년 단위로 바뀝니다.${sj.luck ? ` 지금은 <b>${sj.luck.name}</b> 대운(${sj.luck.from}세~)으로, ${sj.luck.text}` : ''}</p>
       <div class="luck">${luckList}</div>
@@ -782,7 +782,7 @@
   function useSavedProfile() {
     const p = loadProfile();
     if (!p) return false;
-    try { state.saju = S.calculate(p); state.input = p; } catch (e) { clearProfile(); return false; }
+    try { state.saju = S.calculate(Object.assign({ year: Ny.TARGET_YEAR }, p)); state.input = p; } catch (e) { clearProfile(); return false; }
     return true;
   }
 

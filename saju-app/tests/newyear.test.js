@@ -34,6 +34,11 @@ const early = S.calculate({ y: 1990, m: 5, d: 5, hour: null, gender: 'M', calend
 assert.strictEqual(early.thisYear.year, 2026); // 기존 '올해'는 입춘 전이라 2026
 assert.strictEqual(N.newYear(early, 2027).name, '정미');
 
+// 4-2) year 옵션: 입춘 전에 계산해도 풀이 연도를 2027로 지정하면 2027 정미
+const forced = S.calculate({ y: 1990, m: 5, d: 5, hour: null, gender: 'M', calendar: 'solar', year: 2027, now: new Date('2026-12-27T00:00:00+09:00') });
+assert.strictEqual(forced.thisYear.year, 2027);
+assert.strictEqual(forced.thisYear.pillar.name, '정미');
+
 // 5) 띠별: 정미(양)년과의 관계
 const rel = (animal) => N.zodiac(S.ANIMALS.indexOf(animal), 2027).rel;
 assert.strictEqual(rel('양'), 'same');
