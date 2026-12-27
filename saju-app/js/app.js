@@ -718,6 +718,7 @@
     go('newyear');
   }
   $('#ny-next').addEventListener('click', () => go('face'));
+  $('#ny-share').addEventListener('click', () => { if (state.saju) openShare('invite'); });
   $('#ny-card').addEventListener('click', () => {
     const n = state.ny;
     if (!n) return;
