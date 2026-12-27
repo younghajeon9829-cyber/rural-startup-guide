@@ -248,7 +248,7 @@
     return `<div class="card consult">
       <h3>1:1 상담이 필요하신가요?</h3>
       <p>창업·진로·인생 2막이 고민이라면 직접 이야기 나눠 보세요. 사주는 참고로만 두고, 공직과 창업 현장에서 쌓은 경험으로 현실적인 방향을 함께 찾아 드립니다.</p>
-      <p class="muted">상담 방식과 비용은 신청해 주시면 개별로 안내드려요. 창업·진로·인생 설계 상담이며 의료·법률 상담이 아닙니다.</p>
+      <p class="muted">상담 방식과 비용은 신청해 주시면 개별로 안내드려요. 전화는 09:00~20:00에 받습니다. 창업·진로·인생 설계 상담이며 의료·법률 상담이 아닙니다.</p>
       <div class="btns">${online}<a class="btn${online ? '' : ' primary'}" href="tel:${CONSULT_PHONE.replace(/-/g, '')}">📞 전화로 문의 ${CONSULT_PHONE}</a></div>
     </div>`;
   }
