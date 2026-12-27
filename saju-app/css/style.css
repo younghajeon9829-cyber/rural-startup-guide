@@ -2,7 +2,7 @@
   --bg: #f6f0e4;
   --paper: #fffaf0;
   --ink: #2b2620;
-  --muted: #6d6458;
+  --muted: #574f44;
   --line: #e2d8c4;
   --accent: #a8372c;      /* 인주 빛 붉은색 */
   --accent-ink: #fff;
@@ -15,7 +15,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #191613; --paper: #231f1b; --ink: #f0e8da; --muted: #a79d8e; --line: #3a342c;
+    --bg: #191613; --paper: #231f1b; --ink: #f0e8da; --muted: #c2b8a8; --line: #3a342c;
     --accent: #e0624f; --accent-ink: #1b1411; --soft: #2d2822;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
   }
@@ -54,7 +54,7 @@ small { color: var(--muted); font-weight: 400; }
 /* hero */
 .hero { padding: 36px 0 20px; }
 .eyebrow { color: var(--accent); font-weight: 700; font-size: .85rem; letter-spacing: .08em; margin-bottom: 8px; }
-.lead { color: var(--muted); margin-top: 14px; }
+.lead { color: var(--ink); margin-top: 14px; }
 
 /* cards */
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; margin: 14px 0; box-shadow: var(--shadow); }
@@ -271,3 +271,4 @@ details.remind>summary{cursor:pointer;font-weight:700}
 .crow .cn{width:96px;flex:none}
 .crow .muted{flex:none;width:32px;text-align:right;font-size:.85rem}
 @media (max-width: 480px) { .tabs { flex-wrap: wrap; overflow-x: visible; } .tabs button { flex: 1 1 auto; padding: 9px 10px; } }
+#s-start .muted{color:var(--ink)}
