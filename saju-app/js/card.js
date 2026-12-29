@@ -87,7 +87,7 @@
     bars(ctx, d.axes.map((a) => ({ name: a.name, pct: a.score, label: String(a.score) })), PAD, 740, W - PAD * 2, 76);
     ctx.fillStyle = C.ink; ctx.font = `32px ${SANS}`;
     wrap(ctx, d.note, W - PAD * 2).slice(0, 4).forEach((l, i) => ctx.fillText(l, PAD, 1085 + i * 50));
-    footer(ctx, '재미로 보는 사주·궁합 · 의학적 진단이나 예측이 아닙니다');
+    footer(ctx, '참고용 사주·궁합 · 의학적 진단이나 예측이 아닙니다');
     return canvas;
   }
 
@@ -106,7 +106,7 @@
     const total = d.elements.reduce((a, e) => a + e.count, 0) || 1;
     ctx.fillStyle = C.accent; ctx.font = `600 34px ${SANS}`; ctx.fillText('오행 균형', PAD, y);
     bars(ctx, d.elements.map((e) => ({ name: e.name, pct: Math.round((e.count / total) * 100), label: String(e.count), color: e.color })), PAD, y + 60, W - PAD * 2, 64);
-    footer(ctx, '재미로 보는 사주 · 의학적 진단이나 예측이 아닙니다');
+    footer(ctx, '참고용 사주 · 의학적 진단이나 예측이 아닙니다');
     return canvas;
   }
 
@@ -124,7 +124,7 @@
     y += (bl.length - 1) * 54 + 100;
     ctx.fillStyle = C.accent; ctx.font = `600 34px ${SANS}`; ctx.fillText('분야별 흐름', PAD, y);
     bars(ctx, d.axes.map((a) => ({ name: a.name, pct: a.stars * 20, label: a.stars + '/5', color: C.accent })), PAD, y + 70, W - PAD * 2, 74);
-    footer(ctx, '재미로 보는 사주 · 의학적 진단이나 예측이 아닙니다');
+    footer(ctx, '참고용 사주 · 의학적 진단이나 예측이 아닙니다');
     return canvas;
   }
 

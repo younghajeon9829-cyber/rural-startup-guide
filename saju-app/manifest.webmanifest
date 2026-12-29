@@ -1,7 +1,7 @@
 {
   "name": "전영하 선생의 웰니스 사주관상",
   "short_name": "사주관상",
-  "description": "사주·관상·궁합·오늘의 운세를 재미로 보는 웰니스 콘텐츠",
+  "description": "사주·관상·궁합·오늘의 운세로 나를 돌아보는 웰니스 콘텐츠",
   "lang": "ko",
   "start_url": "./index.html#daily",
   "scope": "./",
