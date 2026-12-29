@@ -378,7 +378,7 @@
       <p class="muted">${f.source === 'photo' ? '촬영한 얼굴의 비율을 바탕으로' : '직접 고른 항목을 바탕으로'} 전통 관상의 관점에서 풀어 본 문화 콘텐츠입니다.</p>
       <div class="chips">${fr.keywords.map((k) => `<span class="chip">${k}</span>`).join('')}</div>
       ${fr.items.map((it) => `<div class="face-item"><div class="part">${it.part}</div><b>${it.name}</b><p>${it.text}</p></div>`).join('')}
-      <p class="disc">관상은 외모의 우열이나 운명을 판단하지 않습니다. 같은 얼굴도 시대와 문화에 따라 다르게 읽히며, 이 풀이는 재미와 자기 이해를 위한 참고용입니다.</p>`;
+      <p class="disc">관상은 외모의 우열이나 운명을 판단하지 않습니다. 같은 얼굴도 시대와 문화에 따라 다르게 읽히며, 이 풀이는 자기 이해를 위한 참고용입니다.</p>`;
     return fr;
   }
 
@@ -790,7 +790,7 @@
       ${r.axes.map((a) => `<div class="srow"><span>${a.name}</span>${stars(a.stars)}</div>`).join('')}
       <h3>${r.action.split(': ')[0]}</h3><p>${r.action.split(': ')[1]}</p>
       <h3>오늘의 생활 팁</h3><p>${r.life}</p>
-      <h3>오늘의 색</h3><p><span class="colordot" style="background:${I.ELEMENT_INFO[r.weakElement].color}"></span>${COLOR[r.weakElement]}의 소품이나 옷을 곁들이면 기분 전환에 좋아요. 사주에서 상대적으로 약한 ${S.ELEMENTS[r.weakElement]}(${S.ELEMENTS_H[r.weakElement]})의 기운을 가볍게 채우는 재미로 봐 주세요.</p>
+      <h3>오늘의 색</h3><p><span class="colordot" style="background:${I.ELEMENT_INFO[r.weakElement].color}"></span>${COLOR[r.weakElement]}의 소품이나 옷을 곁들이면 기분 전환에 좋아요. 사주에서 상대적으로 약한 ${S.ELEMENTS[r.weakElement]}(${S.ELEMENTS_H[r.weakElement]})의 기운을 가볍게 채워 본다는 생각으로 활용해 보세요.</p>
       <p class="disc">옛 명리학에서 오늘의 기운과 내 사주의 관계를 본 참고용 풀이예요. 건강·사고·재산 같은 실제 일을 맞히거나 진단하지 않으며, 생활 팁은 일반적인 습관 제안이에요.</p>`;
     $('#dy-back').hidden = state.after !== 'wizard';
     go('daily');
