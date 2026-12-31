@@ -241,8 +241,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .roadmap li.core{font-weight:700;border-color:var(--accent);background:var(--soft)}
 .roadmap li.opt{border-style:dashed;color:var(--muted)}
 .roadmap li small{font-size:.72rem;opacity:.85;margin-left:2px}
-.share-cta{margin-top:12px}
-.share-cta .btn{margin-top:6px}
 .small-note{margin-top:.6rem}
 details.remind>summary{cursor:pointer;font-weight:700}
 #start-new.primary,#start-saved.primary{font-size:1.1rem;padding:.9rem 1.4rem;box-shadow:0 4px 14px rgba(160,40,30,.35)}
